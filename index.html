@@ -1,0 +1,2229 @@
+<!DOCTYPE html>
+<html lang="en" translate="no">
+<head>
+    <meta charset="UTF-8">
+    <meta name="google" content="notranslate">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jobs</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --bg: #f1f5f9;
+            --card-bg: #ffffff;
+            --text: #1e293b;
+            --border: #cbd5e1;
+            --correct-bg: #dcfce7;
+            --correct-border: #16a34a;
+            --wrong-bg: #fee2e2;
+            --wrong-border: #dc2626;
+        }
+
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 15px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: 0 auto;
+        }
+
+        /* Шапка учня */
+        .student-header {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            margin-bottom: 20px;
+            border-top: 5px solid var(--primary);
+        }
+        .student-header h1 {
+            margin: 0 0 15px 0;
+            font-size: 1.4rem;
+            color: var(--primary);
+        }
+        .student-inputs {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .student-inputs input {
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+        #studentName { flex: 2; min-width: 220px; }
+        #studentClass { flex: 1; min-width: 110px; }
+
+        /* Спільні стилі для блоків */
+        .card {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            margin-bottom: 25px;
+        }
+        .card h2 {
+            margin-top: 0;
+            font-size: 1.2rem;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 8px;
+            color: #0f172a;
+        }
+        .task-instruction {
+            font-weight: 600;
+            color: #475569;
+            margin-bottom: 15px;
+        }
+        .lesson-img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            margin: 10px 0 15px 0;
+            display: block;
+        }
+
+        /* Блок нової лексики */
+        .vocab-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+            gap: 12px;
+        }
+        .vocab-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            padding: 10px 14px;
+            border-radius: 8px;
+        }
+        .vocab-word { font-weight: 700; color: #0f172a; display: block; }
+        .vocab-trans { font-size: 0.9rem; color: #64748b; }
+        .audio-btn {
+            background: #e0e7ff;
+            color: var(--primary);
+            border: none;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.2s;
+            flex-shrink: 0;
+        }
+        .audio-btn:hover { background: var(--primary); color: #fff; }
+
+        /* Поля вправ */
+        .question-list { padding-left: 20px; }
+        .question-list li { margin-bottom: 14px; }
+
+        input.gap-input, select.gap-select {
+            padding: 5px 10px;
+            font-size: 1rem;
+            border: 2px solid var(--border);
+            border-radius: 6px;
+            background: #fff;
+            outline: none;
+            transition: 0.2s;
+        }
+        input.gap-input:focus, select.gap-select:focus {
+            border-color: var(--primary);
+        }
+
+        /* Узгодження (Matching) */
+        .match-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            padding: 8px 0;
+            border-bottom: 1px dashed #e2e8f0;
+            flex-wrap: wrap;
+        }
+        .match-left { flex: 1; min-width: 200px; font-weight: 500; }
+        .match-right { flex: 1; min-width: 200px; }
+        .match-right select { width: 100%; }
+
+        /* Підсвітка перевірки */
+        .is-correct {
+            background-color: var(--correct-bg) !important;
+            border-color: var(--correct-border) !important;
+            color: #14532d;
+        }
+        .is-wrong {
+            background-color: var(--wrong-bg) !important;
+            border-color: var(--wrong-border) !important;
+            color: #7f1d1d;
+        }
+
+        /* Кнопки перевірки та статус */
+        .exercise-footer {
+            margin-top: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        .check-btn {
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            padding: 10px 20px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .check-btn:hover { background: var(--primary-hover); }
+        .check-btn:disabled { background: #94a3b8; cursor: not-allowed; }
+        .result-badge {
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+        /* Заборона виділення тексту на сторінці */
+body {
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+}
+
+/* Дозволяємо роботу з полями введення та списками */
+input, select, textarea {
+    -webkit-user-select: text;
+    -moz-user-select: text;
+    -ms-user-select: text;
+    user-select: text;
+}
+/* Групи нової лексики */
+.vocab-group {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 15px;
+    margin-bottom: 18px;
+}
+
+.vocab-group-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #e2e8f0;
+    padding-bottom: 10px;
+    margin-bottom: 12px;
+}
+
+.vocab-group-title {
+    font-weight: 700;
+    color: var(--primary);
+    font-size: 1.05rem;
+}
+
+.group-audio-btn {
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: 0.2s;
+}
+
+.group-audio-btn:hover {
+    background: var(--primary-hover);
+}
+
+.vocab-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 8px 16px;
+}
+
+.vocab-row {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: #ffffff;
+    border: 1px solid #f1f5f9;
+}
+
+.vocab-en {
+    font-weight: 700;
+    color: #0f172a;
+    cursor: pointer;
+    border-bottom: 1px dotted #94a3b8;
+}
+
+.vocab-en:hover {
+    color: var(--primary);
+}
+
+.vocab-ua {
+    color: #475569;
+    font-size: 0.95rem;
+}
+/* Блокування основних вправ до проходження кваліфікаційного тесту */
+.locked-exercises {
+    position: relative;
+    opacity: 0.45;
+    pointer-events: none;
+    user-select: none;
+    filter: grayscale(40%);
+    transition: all 0.4s ease;
+}
+
+.lock-banner {
+    background: #fef3c7;
+    border: 2px solid #f59e0b;
+    color: #92400e;
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-weight: 600;
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+.qual-test-card {
+    border-left: 6px solid #f59e0b;
+}
+
+.hint-verb {
+    color: var(--primary);
+    font-weight: 700;
+}
+ /* Вмикаємо відстеження ширини самого блоку з діалогом */
+.dialogue-card {
+    container-type: inline-size;
+}
+
+/* Сцена з ілюстраціями по боках та інструкцією по центру */
+.dialogue-scene {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    background: linear-gradient(135deg, #e0f2fe 0%, #f8fafc 50%, #ede9fe 100%);
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 15px 15px 0 15px;
+    margin-bottom: 18px;
+    overflow: hidden;
+    gap: 15px;
+}
+
+.scene-left, .scene-right {
+    display: flex;
+    align-items: flex-end;
+    flex-shrink: 0;
+}
+
+.scene-left img, .scene-right img {
+    max-height: 185px;
+    width: auto;
+    max-width: 100%;
+    object-fit: contain;
+    display: block;
+}
+
+/* Центральний блок для інструкції */
+.scene-center {
+    flex: 1;
+    min-width: 190px; /* Якщо місця між картинками менше ніж 190px — інструкція піде вгору */
+    align-self: center;
+    text-align: center;
+    background: rgba(255, 255, 255, 0.88);
+    padding: 12px 16px;
+    border-radius: 10px;
+    border: 1px solid rgba(203, 213, 225, 0.8);
+    margin-bottom: 15px;
+    font-size: 0.95rem;
+    color: #334155;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+}
+
+/* Коли ширина блоку стає меншою за 640px (між малюнками тісно) — інструкція переноситься вгору */
+@container (max-width: 640px) {
+    .dialogue-scene {
+        flex-wrap: wrap;
+        padding: 12px 10px 0 10px;
+        gap: 8px;
+    }
+    .scene-center {
+        order: -1; /* Переміщує інструкцію на перше місце (над малюнками) */
+        flex-basis: 100%;
+        margin-bottom: 8px;
+        padding: 10px 12px;
+        font-size: 0.9rem;
+    }
+    .scene-left, .scene-right {
+        max-width: 48%;
+    }
+    .scene-left img, .scene-right img {
+        max-height: 130px;
+    }
+}
+/* Оформлення реплік діалогу та кнопок спікерів */
+.dialogue-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.dialogue-line {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-left: 4px solid #94a3b8;
+    padding: 12px 15px;
+    border-radius: 8px;
+    transition: all 0.25s ease;
+}
+
+.dialogue-line.reporter-line {
+    border-left-color: #2563eb;
+    background: #eff6ff;
+}
+
+.dialogue-line.teen-line {
+    border-left-color: #10b981;
+}
+
+/* Підсвічування репліки під час озвучення */
+.dialogue-line.speaking-now {
+    background: #fef9c3;
+    border-color: #eab308;
+    box-shadow: 0 2px 8px rgba(234, 179, 8, 0.25);
+}
+
+/* Кнопки спікерів у стилі кнопок нової лексики */
+.speaker-btn {
+    background: var(--primary);
+    color: #ffffff;
+    border: none;
+    padding: 5px 14px;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    margin-right: 8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: 0.2s;
+    vertical-align: middle;
+}
+
+.speaker-btn:hover {
+    background: var(--primary-hover);
+}
+/* Компактні та адаптивні поля вправ */
+input.gap-input {
+    width: auto;
+    min-width: 75px;
+    max-width: 100%;
+    padding: 4px 8px;
+}
+
+/* Для коротких дієслів у тесті допуску (am, is, was, did) */
+#qualTestBlock input.gap-input {
+    width: 75px;
+    text-align: center;
+}
+
+select.gap-select {
+    width: auto;
+    max-width: 100%;
+    padding: 4px 8px;
+}
+
+/* Спеціальна адаптація для вузьких екранів смартфонів */
+@media (max-width: 520px) {
+    .question-list {
+        padding-left: 18px;
+    }
+    input.gap-input, select.gap-select {
+        font-size: 0.95rem;
+        padding: 4px 6px;
+        max-width: 100%; /* Гарантує, що список не вилізе за правий край екрана */
+    }
+    #qualTestBlock input.gap-input {
+        width: 65px;
+    }
+}
+/* Інтерактивний слайдер професій */
+.jobs-slider-box {
+    background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%);
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+    margin-bottom: 18px;
+}
+
+.job-counter {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #64748b;
+    margin-bottom: 10px;
+}
+
+.job-slide-img {
+    max-width: 100%;
+    max-height: 280px;
+    border-radius: 10px;
+    margin: 0 auto 15px auto;
+    display: block;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.job-title-en {
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: var(--primary);
+    margin: 5px 0;
+}
+
+.job-title-ua {
+    font-size: 1.15rem;
+    color: #475569;
+    margin-bottom: 18px;
+}
+
+.slider-controls {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.nav-slide-btn {
+    background: #ffffff;
+    border: 2px solid var(--primary);
+    color: var(--primary);
+    padding: 8px 18px;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.nav-slide-btn:hover {
+    background: var(--primary);
+    color: #ffffff;
+}
+
+/* Згортаний повний список професій для повторення */
+details.jobs-all-list {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 12px 15px;
+}
+
+details.jobs-all-list summary {
+    font-weight: 700;
+    color: var(--primary);
+    cursor: pointer;
+    user-select: none;
+}
+
+details.jobs-all-list .vocab-list {
+    margin-top: 12px;
+}
+/* Банер якостей (Job Qualities) */
+.qualities-banner {
+    background: linear-gradient(135deg, #eff6ff 0%, #f0fdf4 100%);
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 15px;
+    margin-bottom: 20px;
+}
+
+.qualities-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+    gap: 8px;
+}
+
+.quality-chip {
+    background: #ffffff;
+    border: 1px solid #dbeafe;
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 0.92rem;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+}
+
+/* Поля для перекладу цілих речень */
+input.sentence-input {
+    width: 100%;
+    max-width: 550px;
+    margin-top: 6px;
+    display: block;
+}
+
+.example-box {
+    background: #fefce8;
+    border-left: 4px solid #eab308;
+    padding: 10px 14px;
+    border-radius: 6px;
+    margin-bottom: 16px;
+    font-size: 0.95rem;
+}
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <!-- 1. ШАПКА УЧНЯ -->
+    <div class="student-header">
+        <h1>Unit 5. JOBS AROUND US</h1>
+        <div class="student-inputs">
+            <input type="text" id="studentName" placeholder="Прізвище та ім'я учня" autocomplete="off">
+            <input type="text" id="studentClass" placeholder="Клас (напр. 7-А)" autocomplete="off">
+        </div>
+    </div>
+
+    <!-- 2. БЛОК НОВОЇ ЛЕКСИКИ З ОЗВУЧЕННЯМ -->
+    <!-- БЛОК НОВОЇ ЛЕКСИКИ (3 ГРУПИ) -->
+<div class="card">
+    <h2>🔊 New Vocabulary</h2>
+    <p class="task-instruction">Прослухайте кожну групу слів (натисніть на окреме англійське слово, щоб почути його вимову ще раз).</p>
+
+    <!-- 1 ГРУПА -->
+    <div class="vocab-group">
+        <div class="vocab-group-header">
+            <span class="vocab-group-title">Part 1 (Група 1)</span>
+            <button class="group-audio-btn" onclick="playAudio('sounds/group1.mp3', this)" data-text="gap year, guarantee, qualifications, university degree, to intend, to prove, to treat, risky, well-paid">
+                🔊 Слухати групу 1
+            </button>
+        </div>
+        <div class="vocab-list">
+            <div class="vocab-row">
+                <span class="vocab-en" onclick="speakText(this.textContent)">gap year</span>
+                <span class="vocab-ua">— академічна відпустка / вільний рік після школи</span>
+            </div>
+            <div class="vocab-row">
+                <span class="vocab-en" onclick="speakText(this.textContent)">guarantee</span>
+                <span class="vocab-ua">— гарантія; гарантувати</span>
+            </div>
+            <div class="vocab-row">
+                <span class="vocab-en" onclick="speakText(this.textContent)">qualifications</span>
+                <span class="vocab-ua">— кваліфікація, освіта і досвід</span>
+            </div>
+            <div class="vocab-row">
+                <span class="vocab-en" onclick="speakText(this.textContent)">university degree</span>
+                <span class="vocab-ua">— диплом про вищу освіту, науковий ступінь</span>
+            </div>
+            <div class="vocab-row">
+                <span class="vocab-en" onclick="speakText(this.textContent)">to intend</span>
+                <span class="vocab-ua">— мати намір, планувати</span>
+            </div>
+            <div class="vocab-row">
+                <span class="vocab-en" onclick="speakText(this.textContent)">to prove</span>
+                <span class="vocab-ua">— доводити, підтверджувати</span>
+            </div>
+            <div class="vocab-row">
+                <span class="vocab-en" onclick="speakText(this.textContent)">to treat</span>
+                <span class="vocab-ua">— ставитися (до когось); лікувати</span>
+            </div>
+            <div class="vocab-row">
+                <span class="vocab-en" onclick="speakText(this.textContent)">risky</span>
+                <span class="vocab-ua">— ризикований, небезпечний</span>
+            </div>
+            <div class="vocab-row">
+                <span class="vocab-en" onclick="speakText(this.textContent)">well-paid</span>
+                <span class="vocab-ua">— високооплачуваний</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2 ГРУПА -->
+    <div class="vocab-group">
+        <div class="vocab-group-header">
+            <span class="vocab-group-title">Part 2 (Група 2)</span>
+            <button class="group-audio-btn" onclick="playAudio('sounds/group2.mp3', this)" data-text="customer, ethical hacker, individual, opportunity, security system, tryout, to advertise, attractive, to stay updated">
+                🔊 Слухати групу 2
+            </button>
+        </div>
+        <div class="vocab-list">
+            <div class="vocab-row">
+                <span class="vocab-en" onclick="speakText(this.textContent)">customer</span>
+                <span class="vocab-ua">— клієнт, покупець, замовник</span>
+            </div>
+            <div class="vocab-row">
+                <span class="vocab-en" onclick="speakText(this.textContent)">ethical hacker</span>
+                <span class="vocab-ua">— етичний хакер (фахівець із кібербезпеки)</span>
+            </div>
+            <div class="vocab-row">
+                <span class="vocab-en" onclick="speakText(this.textContent)">individual</span>
+                <span class="vocab-ua">— індивідуальний, окремий; особистість</span>
+            </div>
+            <div class="vocab-row">
+                <span class="vocab-en" onclick="speakText(this.textContent)">opportunity</span>
+                <span class="vocab-ua">— можливість, сприятлива нагода</span>
+            </div>
+            <div class="vocab-row">
+                <span class="vocab-en" onclick="speakText(this.textContent)">security system</span>
+                <span class="vocab-ua">— система безпеки</span>
+            </div>
+            <div class="vocab-row">
+                <span class="vocab-en" onclick="speakText(this.textContent)">tryout</span>
+                <span class="vocab-ua">— випробування, відбір, проба</span>
+            </div>
+            <div class="vocab-row">
+                <span class="vocab-en" onclick="speakText(this.textContent)">to advertise</span>
+                <span class="vocab-ua">— рекламувати, оголошувати</span>
+            </div>
+            <div class="vocab-row">
+                <span class="vocab-en" onclick="speakText(this.textContent)">attractive</span>
+                <span class="vocab-ua">— привабливий</span>
+            </div>
+            <div class="vocab-row">
+                <span class="vocab-en" onclick="speakText(this.textContent)">to stay updated</span>
+                <span class="vocab-ua">— бути в курсі подій / оновлень</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3 ГРУПА -->
+    <div class="vocab-group">
+        <div class="vocab-group-header">
+            <span class="vocab-group-title">Part 3 (Група 3)</span>
+            <button class="group-audio-btn" onclick="playAudio('sounds/group3.mp3', this)" data-text="genius, particular, several, to be globalised, to interact with somebody">
+                🔊 Слухати групу 3
+            </button>
+        </div>
+        <div class="vocab-list">
+            <div class="vocab-row">
+                <span class="vocab-en" onclick="speakText(this.textContent)">genius</span>
+                <span class="vocab-ua">— геній, геніальність</span>
+            </div>
+            <div class="vocab-row">
+                <span class="vocab-en" onclick="speakText(this.textContent)">particular</span>
+                <span class="vocab-ua">— конкретний, певний, особливий</span>
+            </div>
+            <div class="vocab-row">
+                <span class="vocab-en" onclick="speakText(this.textContent)">several</span>
+                <span class="vocab-ua">— декілька, кілька</span>
+            </div>
+            <div class="vocab-row">
+                <span class="vocab-en" onclick="speakText(this.textContent)">to be globalised</span>
+                <span class="vocab-ua">— бути глобалізованим</span>
+            </div>
+            <div class="vocab-row">
+                <span class="vocab-en" onclick="speakText(this.textContent.replace('(with smb)', 'with somebody'))">to interact (with smb)</span>
+                <span class="vocab-ua">— взаємодіяти, спілкуватися (з кимось)</span>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- КВАЛІФІКАЦІЙНИЙ ТЕСТ (Допуск до вправ, без відправки в таблицю) -->
+<div class="card qual-test-card" id="qualTestBlock">
+    <h2>🔑 Допуск до вправ: базові дієслова (to be, to have, to do)</h2>
+    <p class="task-instruction">
+        Впишіть правильну форму дієслова в дужках у <b>Present Simple</b> (теперішній час) або <b>Past Simple</b> (минулий час). 
+        Щоб відкрити доступ до вправ теми, потрібно правильно заповнити <b>усі 12 речень</b>.
+    </p>
+
+    <ol class="question-list">
+        <!-- to be (Present / Past) -->
+        <li>I <input type="text" class="gap-input" data-answer="am" size="6"> <span class="hint-verb">(to be)</span> a pupil now.</li>
+        <li>She <input type="text" class="gap-input" data-answer="is" size="6"> <span class="hint-verb">(to be)</span> at school today.</li>
+        <li>They <input type="text" class="gap-input" data-answer="are" size="6"> <span class="hint-verb">(to be)</span> good friends.</li>
+        <li>He <input type="text" class="gap-input" data-answer="was" size="6"> <span class="hint-verb">(to be)</span> at home yesterday.</li>
+        <li>We <input type="text" class="gap-input" data-answer="were" size="6"> <span class="hint-verb">(to be)</span> in Kyiv last week.</li>
+
+        <!-- to have (Present / Past) -->
+        <li>I <input type="text" class="gap-input" data-answer="have" size="6"> <span class="hint-verb">(to have)</span> a big family.</li>
+        <li>She <input type="text" class="gap-input" data-answer="has" size="6"> <span class="hint-verb">(to have)</span> a nice dog.</li>
+        <li>Tom <input type="text" class="gap-input" data-answer="had" size="6"> <span class="hint-verb">(to have)</span> two lessons yesterday.</li>
+
+        <!-- to do (Present / Past) -->
+        <li>They <input type="text" class="gap-input" data-answer="do" size="6"> <span class="hint-verb">(to do)</span> morning exercises every day.</li>
+        <li>My brother <input type="text" class="gap-input" data-answer="does" size="6"> <span class="hint-verb">(to do)</span> his homework every evening.</li>
+        <li>We <input type="text" class="gap-input" data-answer="did" size="6"> <span class="hint-verb">(to do)</span> this test yesterday.</li>
+        <li>You <input type="text" class="gap-input" data-answer="did" size="6"> <span class="hint-verb">(to do)</span> a good job last Monday!</li>
+    </ol>
+
+    <div class="exercise-footer">
+        <button class="check-btn" onclick="checkQualTest()">Перевірити допуск</button>
+        <span class="result-badge" id="qualResultBadge"></span>
+    </div>
+</div>
+
+<!-- ПОВІДОМЛЕННЯ ПРО БЛОКУВАННЯ (зникне після проходження тесту) -->
+<div class="lock-banner" id="lockBanner">
+    🔒 Основні вправи заблоковані. Спочатку виконайте без помилок завдання вище (допуск до вправ).
+</div>
+<div id="mainExercisesWrapper" class="locked-exercises">
+        
+   <!-- ВПРАВА 1: ВИБІР ЗІ СПИСКУ (Слова 1 групи) -->
+<!-- ВПРАВА 1: ВИБІР ЗІ СПИСКУ (Усі 3 групи нової лексики в одній вправі) -->
+<div class="card exercise-block" data-sheet="Вправа 1">
+    <h2>Exercise 1. Complete the sentences (Оберіть потрібне слово зі списку)</h2>
+    <p class="task-instruction">Доповніть речення вивченими словами з усіх трьох груп лексики.</p>
+
+    <!-- ЧАСТИНА 1: Слова 1-ї групи -->
+    <h3 style="color: var(--primary); font-size: 1.05rem; margin: 15px 0 10px 0;">Part 1</h3>
+    <ol class="question-list">
+        <li>
+            Mike 
+            <select class="gap-select" data-answer="intends">
+                <option value="">---</option>
+                <option value="gap year">gap year</option>
+                <option value="guarantee">guarantee</option>
+                <option value="qualifications">qualifications</option>
+                <option value="university degree">university degree</option>
+                <option value="intends">intends</option>
+                <option value="prove">prove</option>
+                <option value="treat">treat</option>
+                <option value="risky">risky</option>
+                <option value="well-paid">well-paid</option>
+            </select>
+            to take a language course.
+        </li>
+
+        <li>
+            There is no 
+            <select class="gap-select" data-answer="guarantee">
+                <option value="">---</option>
+                <option value="gap year">gap year</option>
+                <option value="guarantee">guarantee</option>
+                <option value="qualifications">qualifications</option>
+                <option value="university degree">university degree</option>
+                <option value="intends">intends</option>
+                <option value="prove">prove</option>
+                <option value="treat">treat</option>
+                <option value="risky">risky</option>
+                <option value="well-paid">well-paid</option>
+            </select>
+            that you will win.
+        </li>
+
+        <li>
+            <select class="gap-select" data-answer="Prove">
+                <option value="">---</option>
+                <option value="Gap year">Gap year</option>
+                <option value="Guarantee">Guarantee</option>
+                <option value="Qualifications">Qualifications</option>
+                <option value="University degree">University degree</option>
+                <option value="Intends">Intends</option>
+                <option value="Prove">Prove</option>
+                <option value="Treat">Treat</option>
+                <option value="Risky">Risky</option>
+                <option value="Well-paid">Well-paid</option>
+            </select>
+            to me that you have not stolen this.
+        </li>
+
+        <li>
+            This idea is 
+            <select class="gap-select" data-answer="risky">
+                <option value="">---</option>
+                <option value="gap year">gap year</option>
+                <option value="guarantee">guarantee</option>
+                <option value="qualifications">qualifications</option>
+                <option value="university degree">university degree</option>
+                <option value="intends">intends</option>
+                <option value="prove">prove</option>
+                <option value="treat">treat</option>
+                <option value="risky">risky</option>
+                <option value="well-paid">well-paid</option>
+            </select>.
+            You may lose your job.
+        </li>
+
+        <li>
+            Joanne needs to get paper 
+            <select class="gap-select" data-answer="qualifications">
+                <option value="">---</option>
+                <option value="gap year">gap year</option>
+                <option value="guarantee">guarantee</option>
+                <option value="qualifications">qualifications</option>
+                <option value="university degree">university degree</option>
+                <option value="intends">intends</option>
+                <option value="prove">prove</option>
+                <option value="treat">treat</option>
+                <option value="risky">risky</option>
+                <option value="well-paid">well-paid</option>
+            </select>
+            in Maths.
+        </li>
+
+        <li>
+            My job is 
+            <select class="gap-select" data-answer="well-paid">
+                <option value="">---</option>
+                <option value="gap year">gap year</option>
+                <option value="guarantee">guarantee</option>
+                <option value="qualifications">qualifications</option>
+                <option value="university degree">university degree</option>
+                <option value="intends">intends</option>
+                <option value="prove">prove</option>
+                <option value="treat">treat</option>
+                <option value="risky">risky</option>
+                <option value="well-paid">well-paid</option>
+            </select>,
+            so I can afford to buy a car.
+        </li>
+
+        <li>
+            I want to take a 
+            <select class="gap-select" data-answer="gap year">
+                <option value="">---</option>
+                <option value="gap year">gap year</option>
+                <option value="guarantee">guarantee</option>
+                <option value="qualifications">qualifications</option>
+                <option value="university degree">university degree</option>
+                <option value="intends">intends</option>
+                <option value="prove">prove</option>
+                <option value="treat">treat</option>
+                <option value="risky">risky</option>
+                <option value="well-paid">well-paid</option>
+            </select>
+            before going to university.
+        </li>
+
+        <li>
+            My parents 
+            <select class="gap-select" data-answer="treat">
+                <option value="">---</option>
+                <option value="gap year">gap year</option>
+                <option value="guarantee">guarantee</option>
+                <option value="qualifications">qualifications</option>
+                <option value="university degree">university degree</option>
+                <option value="intends">intends</option>
+                <option value="prove">prove</option>
+                <option value="treat">treat</option>
+                <option value="risky">risky</option>
+                <option value="well-paid">well-paid</option>
+            </select>
+            me like a baby! I’m so tired of it!
+        </li>
+
+        <li>
+            You have more than one 
+            <select class="gap-select" data-answer="university degree">
+                <option value="">---</option>
+                <option value="gap year">gap year</option>
+                <option value="guarantee">guarantee</option>
+                <option value="qualifications">qualifications</option>
+                <option value="university degree">university degree</option>
+                <option value="intends">intends</option>
+                <option value="prove">prove</option>
+                <option value="treat">treat</option>
+                <option value="risky">risky</option>
+                <option value="well-paid">well-paid</option>
+            </select>,
+            right?
+        </li>
+    </ol>
+
+    <!-- ЧАСТИНА 2: Слова 2-ї групи -->
+    <h3 style="color: var(--primary); font-size: 1.05rem; margin: 20px 0 10px 0;">Part 2</h3>
+    <ol class="question-list" start="10">
+        <li>
+            Our shop always tries to make every 
+            <select class="gap-select" data-answer="customer">
+                <option value="">---</option>
+                <option value="customer">customer</option>
+                <option value="ethical hacker">ethical hacker</option>
+                <option value="individual">individual</option>
+                <option value="opportunity">opportunity</option>
+                <option value="security system">security system</option>
+                <option value="tryout">tryout</option>
+                <option value="advertise">advertise</option>
+                <option value="attractive">attractive</option>
+                <option value="stay updated">stay updated</option>
+            </select>
+            happy.
+        </li>
+
+        <li>
+            Big companies hire an 
+            <select class="gap-select" data-answer="ethical hacker">
+                <option value="">---</option>
+                <option value="customer">customer</option>
+                <option value="ethical hacker">ethical hacker</option>
+                <option value="individual">individual</option>
+                <option value="opportunity">opportunity</option>
+                <option value="security system">security system</option>
+                <option value="tryout">tryout</option>
+                <option value="advertise">advertise</option>
+                <option value="attractive">attractive</option>
+                <option value="stay updated">stay updated</option>
+            </select>
+            to find weak spots in their websites.
+        </li>
+
+        <li>
+            Every 
+            <select class="gap-select" data-answer="individual">
+                <option value="">---</option>
+                <option value="customer">customer</option>
+                <option value="ethical hacker">ethical hacker</option>
+                <option value="individual">individual</option>
+                <option value="opportunity">opportunity</option>
+                <option value="security system">security system</option>
+                <option value="tryout">tryout</option>
+                <option value="advertise">advertise</option>
+                <option value="attractive">attractive</option>
+                                <option value="stay updated">stay updated</option>
+            </select>
+            has their own talents and interests.
+        </li>
+
+        <li>
+            Working abroad is a great 
+            <select class="gap-select" data-answer="opportunity">
+                <option value="">---</option>
+                <option value="customer">customer</option>
+                <option value="ethical hacker">ethical hacker</option>
+                <option value="individual">individual</option>
+                <option value="opportunity">opportunity</option>
+                <option value="security system">security system</option>
+                <option value="tryout">tryout</option>
+                <option value="advertise">advertise</option>
+                <option value="attractive">attractive</option>
+                <option value="stay updated">stay updated</option>
+            </select>
+            to improve your English.
+        </li>
+
+        <li>
+            The bank installed a new 
+            <select class="gap-select" data-answer="security system">
+                <option value="">---</option>
+                <option value="customer">customer</option>
+                <option value="ethical hacker">ethical hacker</option>
+                <option value="individual">individual</option>
+                <option value="opportunity">opportunity</option>
+                <option value="security system">security system</option>
+                <option value="tryout">tryout</option>
+                <option value="advertise">advertise</option>
+                <option value="attractive">attractive</option>
+                <option value="stay updated">stay updated</option>
+            </select>
+            to protect clients' money.
+        </li>
+
+        <li>
+            Before getting the job, candidates must pass a short 
+            <select class="gap-select" data-answer="tryout">
+                <option value="">---</option>
+                <option value="customer">customer</option>
+                <option value="ethical hacker">ethical hacker</option>
+                <option value="individual">individual</option>
+                <option value="opportunity">opportunity</option>
+                <option value="security system">security system</option>
+                <option value="tryout">tryout</option>
+                <option value="advertise">advertise</option>
+                <option value="attractive">attractive</option>
+                <option value="stay updated">stay updated</option>
+            </select>.
+        </li>
+
+        <li>
+            Companies 
+            <select class="gap-select" data-answer="advertise">
+                <option value="">---</option>
+                <option value="customer">customer</option>
+                <option value="ethical hacker">ethical hacker</option>
+                <option value="individual">individual</option>
+                <option value="opportunity">opportunity</option>
+                <option value="security system">security system</option>
+                <option value="tryout">tryout</option>
+                <option value="advertise">advertise</option>
+                <option value="attractive">attractive</option>
+                <option value="stay updated">stay updated</option>
+            </select>
+            their new products on social media.
+        </li>
+
+        <li>
+            A flexible schedule makes this job very 
+            <select class="gap-select" data-answer="attractive">
+                <option value="">---</option>
+                <option value="customer">customer</option>
+                <option value="ethical hacker">ethical hacker</option>
+                <option value="individual">individual</option>
+                <option value="opportunity">opportunity</option>
+                <option value="security system">security system</option>
+                <option value="tryout">tryout</option>
+                <option value="advertise">advertise</option>
+                <option value="attractive">attractive</option>
+                <option value="stay updated">stay updated</option>
+            </select>
+            for students.
+        </li>
+
+        <li>
+            IT specialists have to read tech news to 
+            <select class="gap-select" data-answer="stay updated">
+                <option value="">---</option>
+                <option value="customer">customer</option>
+                <option value="ethical hacker">ethical hacker</option>
+                <option value="individual">individual</option>
+                <option value="opportunity">opportunity</option>
+                <option value="security system">security system</option>
+                <option value="tryout">tryout</option>
+                <option value="advertise">advertise</option>
+                <option value="attractive">attractive</option>
+                <option value="stay updated">stay updated</option>
+            </select>.
+        </li>
+    </ol>
+
+    <!-- ЧАСТИНА 3: Слова 3-ї групи -->
+    <h3 style="color: var(--primary); font-size: 1.05rem; margin: 20px 0 10px 0;">Part 3</h3>
+    <ol class="question-list" start="19">
+        <li>
+            Albert Einstein was a true mathematical 
+            <select class="gap-select" data-answer="genius">
+                <option value="">---</option>
+                <option value="genius">genius</option>
+                <option value="particular">particular</option>
+                <option value="several">several</option>
+                <option value="is globalised">is globalised</option>
+                <option value="interact">interact</option>
+            </select>.
+        </li>
+
+        <li>
+            Are you looking for any 
+            <select class="gap-select" data-answer="particular">
+                <option value="">---</option>
+                <option value="genius">genius</option>
+                <option value="particular">particular</option>
+                <option value="several">several</option>
+                <option value="is globalised">is globalised</option>
+                <option value="interact">interact</option>
+            </select>
+            book, or just browsing?
+        </li>
+
+        <li>
+            She speaks 
+            <select class="gap-select" data-answer="several">
+                <option value="">---</option>
+                <option value="genius">genius</option>
+                <option value="particular">particular</option>
+                <option value="several">several</option>
+                <option value="is globalised">is globalised</option>
+                <option value="interact">interact</option>
+            </select>
+            foreign languages fluently.
+        </li>
+
+        <li>
+            Today the world market 
+            <select class="gap-select" data-answer="is globalised">
+                <option value="">---</option>
+                <option value="genius">genius</option>
+                <option value="particular">particular</option>
+                <option value="several">several</option>
+                <option value="is globalised">is globalised</option>
+                <option value="interact">interact</option>
+            </select>,
+            so people can work from anywhere.
+        </li>
+
+        <li>
+            In this job, you need to 
+            <select class="gap-select" data-answer="interact">
+                <option value="">---</option>
+                <option value="genius">genius</option>
+                <option value="particular">particular</option>
+                <option value="several">several</option>
+                <option value="is globalised">is globalised</option>
+                <option value="interact">interact</option>
+            </select>
+            with people from different countries.
+        </li>
+    </ol>
+
+    <div class="exercise-footer">
+        <button class="check-btn" onclick="checkExercise(this)">Перевірити та надіслати</button>
+        <span class="result-badge"></span>
+    </div>
+</div>
+
+
+<!-- БЛОК ТЕКСТУ / ДІАЛОГУ (Інтерв'ю з підлітками) -->
+<div class="card dialogue-card">
+    <h2>🎧 Read and Listen: What should I do after school?</h2>
+
+    <div class="dialogue-scene">
+        <div class="scene-left">
+            <img src="pictures/reporter.png" alt="Reporter">
+        </div>
+
+                <div class="scene-center">
+            <p style="margin: 0 0 10px 0;">
+                Прочитайте інтерв'ю. Натисніть на ім'я спікера, щоб почути репліку, або прослухайте весь запис:
+            </p>
+            <div style="display: flex; justify-content: center; gap: 8px; flex-wrap: wrap;">
+                <button type="button" class="group-audio-btn" id="fullDialogBtn" onclick="toggleFullDialogue('sounds/dialog.mp3', this)">
+                    🎧 Слухати весь діалог
+                </button>
+            </div>
+        </div>
+
+        <div class="scene-right">
+            <img src="pictures/teens.png" alt="Teenagers">
+        </div>
+    </div>
+
+    <div class="dialogue-list">
+        <div class="dialogue-line reporter-line">
+            <button type="button" class="speaker-btn" onclick="speakDialogue(this, 'female', 1.08)">🔊 Reporter:</button>
+            <span class="speech-text">Some teenagers intend to leave school when they are 15-16 years old. But is it a good idea? We have a few teens with us today. Let’s listen to what they have to say. We’ll start from you, Eddy.</span>
+        </div>
+
+        <div class="dialogue-line teen-line">
+            <button type="button" class="speaker-btn" onclick="speakDialogue(this, 'male', 0.95)">🔊 Eddy:</button>
+            <span class="speech-text">I want to get a good job one day. Lots of people can’t find a good job if they leave school because they don’t have qualifications. So, I intend to stay at school and then, if all goes well, go to university. I’d like to study IT. And if I get a good university degree, I hope I’ll get a good job. If I don’t get into university, I don’t know what I’ll do.</span>
+        </div>
+
+        <div class="dialogue-line reporter-line">
+            <button type="button" class="speaker-btn" onclick="speakDialogue(this, 'female', 1.08)">🔊 Reporter:</button>
+            <span class="speech-text">Do you agree, Mia?</span>
+        </div>
+
+        <div class="dialogue-line teen-line">
+            <button type="button" class="speaker-btn" onclick="speakDialogue(this, 'female', 1.22)">🔊 Mia:</button>
+            <span class="speech-text">No, I don’t. I mean, of course, you should study hard. But paper qualifications are not a guarantee that you will get a well-paid job right away. You’ll need to prove yourself, first. That’s what my father did. I want to leave school, get a job for a year and then go to university. This way I will have qualifications as well as some basic experience.</span>
+        </div>
+
+        <div class="dialogue-line reporter-line">
+            <button type="button" class="speaker-btn" onclick="speakDialogue(this, 'female', 1.08)">🔊 Reporter:</button>
+            <span class="speech-text">What do you think, Emma?</span>
+        </div>
+
+        <div class="dialogue-line teen-line">
+            <button type="button" class="speaker-btn" onclick="speakDialogue(this, 'female', 1.15)">🔊 Emma:</button>
+            <span class="speech-text">Will I stay at school next year? I don’t know. A lot will depend on my exam results. If they’re good, I’ll stay. If they’re bad, I’ll probably leave school and try to find a job. But Eddy is right — there’s not much work for you without qualifications. So, I study hard to get into university.</span>
+        </div>
+
+        <div class="dialogue-line reporter-line">
+            <button type="button" class="speaker-btn" onclick="speakDialogue(this, 'female', 1.08)">🔊 Reporter:</button>
+            <span class="speech-text">What about you, Bob?</span>
+        </div>
+
+        <div class="dialogue-line teen-line">
+            <button type="button" class="speaker-btn" onclick="speakDialogue(this, 'male', 0.85)">🔊 Bob:</button>
+            <span class="speech-text">I’ll probably stay at school next year. But I’ll try and get a job during the summer. If I do, then I won’t go back to school. School’s boring. You have to sit all day long, and they treat you like children. Many of my friends left school last year, and they haven’t got a job yet. And if I don’t get a job, I’ll just have to go back to school.</span>
+        </div>
+    </div>
+</div>
+
+   
+<!-- ВПРАВА 2: ВСТАНОВЛЕННЯ ВІДПОВІДНОСТІ ЗА ЗМІСТОМ ДІАЛОГУ (10 тверджень) -->
+<div class="card exercise-block" data-sheet="Вправа 2">
+    <h2>Exercise 2. Who is it about? (Хто це сказав / Про кого йдеться?)</h2>
+    <p class="task-instruction">Опрацюйте діалог вище та оберіть персонажа, до якого стосується кожне твердження.</p>
+
+    <div class="match-row">
+        <div class="match-left">1. ... thinks only people with qualifications can find a good job.</div>
+        <div class="match-right">
+            <select class="gap-select" data-answer="Eddy">
+                <option value="">-- оберіть персонажа --</option>
+                <option value="Reporter">Reporter</option>
+                <option value="Eddy">Eddy</option>
+                <option value="Mia">Mia</option>
+                <option value="Emma">Emma</option>
+                <option value="Bob">Bob</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="match-row">
+        <div class="match-left">2. ... believes you need to prove yourself first to get a well-paid job.</div>
+        <div class="match-right">
+            <select class="gap-select" data-answer="Mia">
+                <option value="">-- оберіть персонажа --</option>
+                <option value="Reporter">Reporter</option>
+                <option value="Eddy">Eddy</option>
+                <option value="Mia">Mia</option>
+                <option value="Emma">Emma</option>
+                <option value="Bob">Bob</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="match-row">
+        <div class="match-left">3. ... doesn’t like school and wants to leave if he finds a summer job.</div>
+        <div class="match-right">
+            <select class="gap-select" data-answer="Bob">
+                <option value="">-- оберіть персонажа --</option>
+                <option value="Reporter">Reporter</option>
+                <option value="Eddy">Eddy</option>
+                <option value="Mia">Mia</option>
+                <option value="Emma">Emma</option>
+                <option value="Bob">Bob</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="match-row">
+        <div class="match-left">4. ... isn’t sure about staying at school, because it depends on exam results.</div>
+        <div class="match-right">
+            <select class="gap-select" data-answer="Emma">
+                <option value="">-- оберіть персонажа --</option>
+                <option value="Reporter">Reporter</option>
+                <option value="Eddy">Eddy</option>
+                <option value="Mia">Mia</option>
+                <option value="Emma">Emma</option>
+                <option value="Bob">Bob</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="match-row">
+        <div class="match-left">5. ... is interviewing teenagers about leaving school at the age of 15–16.</div>
+        <div class="match-right">
+            <select class="gap-select" data-answer="Reporter">
+                <option value="">-- оберіть персонажа --</option>
+                <option value="Reporter">Reporter</option>
+                <option value="Eddy">Eddy</option>
+                <option value="Mia">Mia</option>
+                <option value="Emma">Emma</option>
+                <option value="Bob">Bob</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="match-row">
+        <div class="match-left">6. ... intends to study IT at university and get a good degree.</div>
+        <div class="match-right">
+            <select class="gap-select" data-answer="Eddy">
+                <option value="">-- оберіть персонажа --</option>
+                <option value="Reporter">Reporter</option>
+                <option value="Eddy">Eddy</option>
+                <option value="Mia">Mia</option>
+                <option value="Emma">Emma</option>
+                <option value="Bob">Bob</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="match-row">
+        <div class="match-left">7. ... plans to work for one year after school before going to university.</div>
+        <div class="match-right">
+            <select class="gap-select" data-answer="Mia">
+                <option value="">-- оберіть персонажа --</option>
+                <option value="Reporter">Reporter</option>
+                <option value="Eddy">Eddy</option>
+                <option value="Mia">Mia</option>
+                <option value="Emma">Emma</option>
+                <option value="Bob">Bob</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="match-row">
+        <div class="match-left">8. ... says teachers treat students like children at school.</div>
+        <div class="match-right">
+            <select class="gap-select" data-answer="Bob">
+                <option value="">-- оберіть персонажа --</option>
+                <option value="Reporter">Reporter</option>
+                <option value="Eddy">Eddy</option>
+                <option value="Mia">Mia</option>
+                <option value="Emma">Emma</option>
+                <option value="Bob">Bob</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="match-row">
+        <div class="match-left">9. ... agrees with Eddy and studies hard to get into university.</div>
+        <div class="match-right">
+            <select class="gap-select" data-answer="Emma">
+                <option value="">-- оберіть персонажа --</option>
+                <option value="Reporter">Reporter</option>
+                <option value="Eddy">Eddy</option>
+                <option value="Mia">Mia</option>
+                <option value="Emma">Emma</option>
+                <option value="Bob">Bob</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="match-row">
+        <div class="match-left">10. ... asks each teenager to share their opinion during the discussion.</div>
+        <div class="match-right">
+            <select class="gap-select" data-answer="Reporter">
+                <option value="">-- оберіть персонажа --</option>
+                <option value="Reporter">Reporter</option>
+                <option value="Eddy">Eddy</option>
+                <option value="Mia">Mia</option>
+                <option value="Emma">Emma</option>
+                <option value="Bob">Bob</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="exercise-footer">
+        <button class="check-btn" onclick="checkExercise(this)">Перевірити та надіслати</button>
+        <span class="result-badge"></span>
+    </div>
+</div>
+<!-- БЛОК ВИВЧЕННЯ ПРОФЕСІЙ: JOBS AROUND US -->
+<div class="card">
+    <h2>💼 Jobs around us (Професії навколо нас)</h2>
+    <p class="task-instruction">Гортайте картки професій та натискайте кнопку звуку, щоб запам'ятати їх вимову та переклад.</p>
+
+    <div class="jobs-slider-box">
+        <div class="job-counter" id="jobCounter">1 / 50</div>
+        
+        <!-- Картинка слайду (автоматично ховається, якщо файлу немає) -->
+        <img id="jobSlideImg" class="job-slide-img" src="pictures/jobs/1.png" alt="Job illustration" onerror="this.style.display='none'">
+
+        <div class="job-title-en" id="jobTitleEn">Banker</div>
+        <div class="job-title-ua" id="jobTitleUa">банкір</div>
+
+        <div class="slider-controls">
+            <button type="button" class="nav-slide-btn" onclick="changeJobSlide(-1)">⬅ Назад</button>
+            <button type="button" class="group-audio-btn" onclick="speakCurrentJob()">🔊 Вимова</button>
+            <button type="button" class="nav-slide-btn" onclick="changeJobSlide(1)">Вперед ➡</button>
+        </div>
+    </div>
+
+    <!-- Повний список усіх 38 професій (можна розгорнути для швидкого пошуку або клікнути на слово для озвучення) -->
+    <details class="jobs-all-list">
+        <summary>📋 Відкрити повний список усіх 50 професій (натисніть на слово для озвучення)</summary>
+        <div class="vocab-list" id="jobsFullGrid"></div>
+    </details>
+</div>
+<!-- ВПРАВА 3: ВІДКРИТА ВІДПОВІДЬ НА ЗАКРІПЛЕННЯ ПРОФЕСІЙ (Say who?) -->
+<div class="card exercise-block" data-sheet="Вправа 3">
+    <h2>Exercise 3. Say who? (Назвіть професію за описом)</h2>
+    <p class="task-instruction">Пригадайте вивчені професії та впишіть правильну назву англійською мовою в кожне речення.</p>
+
+    <ol class="question-list">
+        <li><input type="text" class="gap-input" data-answer="a tutor|tutor" size="14"> teaches a person or a small group outside of school.</li>
+        <li><input type="text" class="gap-input" data-answer="an editor|editor" size="14"> checks and corrects texts, articles, or books before publishing.</li>
+        <li><input type="text" class="gap-input" data-answer="a doctor|doctor" size="14"> treats ill people in a hospital or clinic.</li>
+        <li><input type="text" class="gap-input" data-answer="a vet|vet|a veterinarian|veterinarian" size="14"> takes care of sick animals.</li>
+        <li><input type="text" class="gap-input" data-answer="a musician|musician" size="14"> plays musical instruments and performs music.</li>
+        <li><input type="text" class="gap-input" data-answer="a plumber|plumber" size="14"> repairs water pipes, sinks, and toilets.</li>
+        <li><input type="text" class="gap-input" data-answer="a fireman|fireman|a firefighter|firefighter" size="14"> puts out fires and rescues people from danger.</li>
+        <li><input type="text" class="gap-input" data-answer="a carpenter|carpenter" size="14"> makes wooden furniture and repairs things made of wood.</li>
+        <li><input type="text" class="gap-input" data-answer="a blacksmith|blacksmith" size="14"> makes and repairs things made of iron by hand.</li>
+        <li><input type="text" class="gap-input" data-answer="a shepherd|shepherd" size="14"> looks after sheep in the fields.</li>
+        <li><input type="text" class="gap-input" data-answer="a druggist|druggist|a pharmacist|pharmacist" size="14"> prepares and sells medicines in a pharmacy.</li>
+        <li><input type="text" class="gap-input" data-answer="a gardener|gardener" size="14"> takes care of plants, flowers, and trees in a garden or park.</li>
+        <li><input type="text" class="gap-input" data-answer="a baker|baker" size="14"> bakes bread, rolls, and cakes.</li>
+        <li><input type="text" class="gap-input" data-answer="a cook|cook|a chef|chef" size="14"> prepares food in a restaurant or café.</li>
+        <li><input type="text" class="gap-input" data-answer="a jeweller|jeweller|a goldsmith|goldsmith" size="14"> makes and sells rings, necklaces, and other jewellery.</li>
+        <li><input type="text" class="gap-input" data-answer="a tour guide|tour guide" size="14"> shows tourists around interesting places and tells their history.</li>
+        <li><input type="text" class="gap-input" data-answer="a lawyer|lawyer" size="14"> gives legal advice and defends people in court.</li>
+        <li><input type="text" class="gap-input" data-answer="an electrician|electrician" size="14"> installs and repairs electrical wires and equipment.</li>
+        <li><input type="text" class="gap-input" data-answer="a hairdresser|hairdresser" size="14"> cuts, washes, and styles people's hair.</li>
+        <li><input type="text" class="gap-input" data-answer="a barman|barman|a bartender|bartender" size="14"> serves drinks behind a bar in a pub or restaurant.</li>
+    </ol>
+
+    <div class="exercise-footer">
+        <button class="check-btn" onclick="checkExercise(this)">Перевірити та надіслати</button>
+        <span class="result-badge"></span>
+    </div>
+</div>
+<!-- БЛОК ТА ВПРАВА 4: JOB QUALITIES (Якості для професій) -->
+<div class="card exercise-block" data-sheet="Вправа 4">
+    <h2>🌟 JOB QUALITIES (Професійні якості)</h2>
+    <p class="task-instruction">Ознайомтеся з прикметниками, що описують риси характеру та якості працівника (натисніть на англійське слово, щоб почути вимову):</p>
+
+    <!-- Банер із 20 прикметниками -->
+    <div class="qualities-banner">
+        <div class="qualities-grid">
+            <div class="quality-chip"><span class="vocab-en" onclick="speakText(this.textContent)">active</span> <span class="vocab-ua">— активний</span></div>
+            <div class="quality-chip"><span class="vocab-en" onclick="speakText(this.textContent)">attentive</span> <span class="vocab-ua">— уважний</span></div>
+            <div class="quality-chip"><span class="vocab-en" onclick="speakText(this.textContent)">helpful</span> <span class="vocab-ua">— готовий допомогти</span></div>
+            <div class="quality-chip"><span class="vocab-en" onclick="speakText(this.textContent)">polite</span> <span class="vocab-ua">— ввічливий</span></div>
+            <div class="quality-chip"><span class="vocab-en" onclick="speakText(this.textContent)">brave</span> <span class="vocab-ua">— сміливий, хоробрий</span></div>
+            <div class="quality-chip"><span class="vocab-en" onclick="speakText(this.textContent)">careful</span> <span class="vocab-ua">— обережний, ретельний</span></div>
+            <div class="quality-chip"><span class="vocab-en" onclick="speakText(this.textContent)">kind</span> <span class="vocab-ua">— добрий</span></div>
+            <div class="quality-chip"><span class="vocab-en" onclick="speakText(this.textContent)">strong</span> <span class="vocab-ua">— сильний</span></div>
+            <div class="quality-chip"><span class="vocab-en" onclick="speakText(this.textContent)">caring</span> <span class="vocab-ua">— турботливий</span></div>
+            <div class="quality-chip"><span class="vocab-en" onclick="speakText(this.textContent)">disciplined</span> <span class="vocab-ua">— дисциплінований</span></div>
+            <div class="quality-chip"><span class="vocab-en" onclick="speakText(this.textContent)">creative</span> <span class="vocab-ua">— творчий, креативний</span></div>
+            <div class="quality-chip"><span class="vocab-en" onclick="speakText(this.textContent)">calm</span> <span class="vocab-ua">— спокійний</span></div>
+            <div class="quality-chip"><span class="vocab-en" onclick="speakText(this.textContent)">fair</span> <span class="vocab-ua">— справедливий</span></div>
+            <div class="quality-chip"><span class="vocab-en" onclick="speakText(this.textContent)">fit</span> <span class="vocab-ua">— у гарній фізичній формі</span></div>
+            <div class="quality-chip"><span class="vocab-en" onclick="speakText(this.textContent)">honest</span> <span class="vocab-ua">— чесний</span></div>
+            <div class="quality-chip"><span class="vocab-en" onclick="speakText(this.textContent)">smart</span> <span class="vocab-ua">— розумний, кмітливий</span></div>
+            <div class="quality-chip"><span class="vocab-en" onclick="speakText(this.textContent)">sociable</span> <span class="vocab-ua">— товариський, комунікабельний</span></div>
+            <div class="quality-chip"><span class="vocab-en" onclick="speakText(this.textContent)">cheerful</span> <span class="vocab-ua">— життєрадісний, веселий</span></div>
+            <div class="quality-chip"><span class="vocab-en" onclick="speakText(this.textContent)">fast</span> <span class="vocab-ua">— швидкий</span></div>
+            <div class="quality-chip"><span class="vocab-en" onclick="speakText(this.textContent)">well-organised</span> <span class="vocab-ua">— добре організований</span></div>
+        </div>
+    </div>
+
+    <p class="task-instruction">Exercise 4. Перекладіть речення англійською мовою, використовуючи зразок:</p>
+    <div class="example-box">
+        <b>Зразок:</b> Тобі потрібно бути креативним, щоб бути дизайнером. ➔ <i>You need to be creative to be a designer.</i>
+    </div>
+
+    <ol class="question-list">
+        <li>
+            Тобі потрібно бути хоробрим, щоб бути солдатом.
+            <input type="text" class="gap-input sentence-input" placeholder="Введіть переклад англійською..." data-answer="You need to be brave to be a soldier.|You need to be brave to be a soldier">
+        </li>
+        <li>
+            Тобі потрібно бути турботливим, щоб бути медсестрою.
+            <input type="text" class="gap-input sentence-input" placeholder="Введіть переклад англійською..." data-answer="You need to be caring to be a nurse.|You need to be caring to be a nurse">
+        </li>
+        <li>
+            Тобі потрібно бути справедливим, щоб бути суддею.
+            <input type="text" class="gap-input sentence-input" placeholder="Введіть переклад англійською..." data-answer="You need to be fair to be a judge.|You need to be fair to be a judge">
+        </li>
+        <li>
+            Тобі потрібно бути чесним, щоб бути поліцейським.
+            <input type="text" class="gap-input sentence-input" placeholder="Введіть переклад англійською..." data-answer="You need to be honest to be a police officer.|You need to be honest to be a police officer">
+        </li>
+        <li>
+            Тобі потрібно бути у гарній фізичній формі, щоб бути спортивним інструктором.
+            <input type="text" class="gap-input sentence-input" placeholder="Введіть переклад англійською..." data-answer="You need to be fit to be a sports instructor.|You need to be fit to be a sports instructor">
+        </li>
+        <li>
+            Тобі потрібно бути добре організованим, щоб бути бізнесменом.
+            <input type="text" class="gap-input sentence-input" placeholder="Введіть переклад англійською..." data-answer="You need to be well-organised to be a businessman.|You need to be well-organised to be a businessman|You need to be well-organized to be a businessman.|You need to be well-organized to be a businessman">
+        </li>
+        <li>
+            Тобі потрібно бути творчим, щоб бути художником.
+            <input type="text" class="gap-input sentence-input" placeholder="Введіть переклад англійською..." data-answer="You need to be creative to be an artist.|You need to be creative to be an artist">
+        </li>
+        <li>
+            Тобі потрібно бути ввічливим, щоб бути офіціантом.
+            <input type="text" class="gap-input sentence-input" placeholder="Введіть переклад англійською..." data-answer="You need to be polite to be a waiter.|You need to be polite to be a waiter|You need to be polite to be a waitress.|You need to be polite to be a waitress">
+        </li>
+        <li>
+            Тобі потрібно бути уважним, щоб бути водієм.
+            <input type="text" class="gap-input sentence-input" placeholder="Введіть переклад англійською..." data-answer="You need to be attentive to be a driver.|You need to be attentive to be a driver">
+        </li>
+        <li>
+            Тобі потрібно бути дисциплінованим, щоб бути моряком.
+            <input type="text" class="gap-input sentence-input" placeholder="Введіть переклад англійською..." data-answer="You need to be disciplined to be a sailor.|You need to be disciplined to be a sailor">
+        </li>
+    </ol>
+
+    <div class="exercise-footer">
+        <button class="check-btn" onclick="checkExercise(this)">Перевірити та надіслати</button>
+        <span class="result-badge"></span>
+    </div>
+</div>
+<!-- БЛОК ТА ВПРАВА 5: АУДІЮВАННЯ (Diane and Chad) -->
+<div class="card exercise-block" data-sheet="Вправа 5">
+    <h2>🎧 Listening: Parents' Jobs (Діана та Чед)</h2>
+
+    <!-- Шапка з малюнком та аудіоплеєром -->
+    <div style="display: flex; align-items: center; gap: 18px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 12px; padding: 15px; margin-bottom: 18px; flex-wrap: wrap;">
+        <img src="pictures/Diane_Chad.png" alt="Diane and Chad" style="max-height: 160px; width: auto; max-width: 100%; border-radius: 8px; flex-shrink: 0;">
+        
+        <div style="flex: 1; min-width: 240px;">
+            <p class="task-instruction" style="margin-top: 0;">
+                Прослухайте розмову між Діаною та Чедом про професії їхніх батьків і виконайте завдання нижче.
+            </p>
+            <audio controls src="sounds/dialog1.mp3" style="width: 100%; outline: none;"></audio>
+        </div>
+    </div>
+
+    <!-- ЧАСТИНА А: Вибір професії батьків зі списку -->
+    <h3 style="color: var(--primary); font-size: 1.05rem; margin: 15px 0 10px 0;">Part A. Choose the correct job (Оберіть професію для кожного з батьків)</h3>
+    <ol class="question-list">
+        <li>
+            Diane’s father is a 
+            <select class="gap-select" data-answer="dermatologist">
+                <option value="">---</option>
+                <option value="vet">vet</option>
+                <option value="dermatologist">dermatologist</option>
+                <option value="policeman">policeman</option>
+                <option value="secretary">secretary</option>
+            </select>.
+        </li>
+        <li>
+            Diane’s mother is a 
+            <select class="gap-select" data-answer="vet">
+                <option value="">---</option>
+                <option value="vet">vet</option>
+                <option value="dermatologist">dermatologist</option>
+                <option value="policeman">policeman</option>
+                <option value="secretary">secretary</option>
+            </select>.
+        </li>
+        <li>
+            Chad’s father is a 
+            <select class="gap-select" data-answer="policeman">
+                <option value="">---</option>
+                <option value="vet">vet</option>
+                <option value="dermatologist">dermatologist</option>
+                <option value="policeman">policeman</option>
+                <option value="secretary">secretary</option>
+            </select>.
+        </li>
+        <li>
+            Chad’s mother is a 
+            <select class="gap-select" data-answer="secretary">
+                <option value="">---</option>
+                <option value="vet">vet</option>
+                <option value="dermatologist">dermatologist</option>
+                <option value="policeman">policeman</option>
+                <option value="secretary">secretary</option>
+            </select>.
+        </li>
+    </ol>
+
+    <!-- ЧАСТИНА Б: True / False на розуміння деталей -->
+    <h3 style="color: var(--primary); font-size: 1.05rem; margin: 20px 0 10px 0;">Part B. True or False? (Правда чи неправда?)</h3>
+    
+    <div class="match-row">
+        <div class="match-left">5. Diane’s dad works at a local hospital and helps people with skin problems.</div>
+        <div class="match-right">
+            <select class="gap-select" data-answer="True">
+                <option value="">-- оберіть --</option>
+                <option value="True">True (Правда)</option>
+                <option value="False">False (Неправда)</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="match-row">
+        <div class="match-left">6. Diane’s mother treats sick people in the same hospital.</div>
+        <div class="match-right">
+            <select class="gap-select" data-answer="False">
+                <option value="">-- оберіть --</option>
+                <option value="True">True (Правда)</option>
+                <option value="False">False (Неправда)</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="match-row">
+        <div class="match-left">7. Chad’s father never works at night.</div>
+        <div class="match-right">
+            <select class="gap-select" data-answer="False">
+                <option value="">-- оберіть --</option>
+                <option value="True">True (Правда)</option>
+                <option value="False">False (Неправда)</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="match-row">
+        <div class="match-left">8. Chad’s mother works in an office five days a week (from Monday to Friday).</div>
+        <div class="match-right">
+            <select class="gap-select" data-answer="True">
+                <option value="">-- оберіть --</option>
+                <option value="True">True (Правда)</option>
+                <option value="False">False (Неправда)</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="exercise-footer">
+        <button class="check-btn" onclick="checkExercise(this)">Перевірити та надіслати</button>
+        <span class="result-badge"></span>
+    </div>
+</div>
+<!-- БЛОК ГРАМАТИКИ ТА ВПРАВА 6: REPORTED QUESTIONS (if / whether) -->
+<div class="card exercise-block" data-sheet="Вправа 6">
+    <h2>📘 Grammar: Reported Questions (Запитання в непрямій мові з if / whether)</h2>
+
+    <!-- БЛОК ПРАВИЛ З ПРИКЛАДАМИ ПО ТЕМІ JOBS -->
+    <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-left: 5px solid var(--primary); border-radius: 10px; padding: 16px; margin-bottom: 20px;">
+        <p style="margin-top: 0; font-weight: 700; color: var(--primary); font-size: 1.05rem;">
+            Як передати загальне запитання (на яке можна відповісти «Так» або «Ні») непрямою мовою?
+        </p>
+        
+        <ol style="margin: 10px 0; padding-left: 20px; line-height: 1.65;">
+            <li><b>Вживаємо дієслова вводу:</b> <code>asked</code> (запитав) або <code>wanted to know</code> (хотів дізнатися).</li>
+            <li><b>Додаємо сполучник:</b> <code>if</code> або <code>whether</code> (перекладається часткою <b>«чи»</b>).</li>
+            <li><b>Змінюємо порядок слів на прямий (як у розповідному реченні):</b> спочатку <b>підмет</b>, потім <b>присудок</b>. Допоміжні дієслова <code>do / does / did</code> зникають, а знак питання в кінці <b>не ставиться</b> (ставимо крапку).</li>
+            <li><b>Узгоджуємо часи (зсув на крок назад у минуле):</b>
+                <ul style="margin-top: 4px; color: #334155;">
+                    <li><i>Present Simple (am/is/are, work)</i> ➔ <b>Past Simple (was/were, worked)</b></li>
+                    <li><i>Past Simple (worked, did)</i> ➔ <b>Past Perfect (had worked)</b></li>
+                    <li><i>Future Simple (will)</i> ➔ <b>would</b></li>
+                    <li><i>can</i> ➔ <b>could</b></li>
+                </ul>
+            </li>
+        </ol>
+
+        <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; margin-top: 12px; font-size: 0.95rem;">
+            <p style="margin: 0 0 8px 0;"><b>Приклад 1 (Present Simple ➔ Past Simple):</b><br>
+            Пряма мова: <i>Tom asked: “Do you work as a <b>vet</b>?”</i><br>
+            Непряма мова: <i>Tom <b>asked if (whether)</b> I <b>worked</b> as a vet.</i> (Том запитав, чи працюю я ветеринаром.)</p>
+
+            <p style="margin: 0 0 8px 0;"><b>Приклад 2 (дієслово to be):</b><br>
+            Пряма мова: <i>Mia asked: “Is your job <b>well-paid</b>?”</i><br>
+            Непряма мова: <i>Mia <b>wanted to know whether (if)</b> my job <b>was</b> well-paid.</i></p>
+
+            <p style="margin: 0;"><b>Приклад 3 (Future Simple ➔ would):</b><br>
+            Пряма мова: <i>Bob asked: “Will you take a <b>gap year</b>?”</i><br>
+            Непряма мова: <i>Bob <b>asked if (whether)</b> I <b>would take</b> a gap year.</i></p>
+        </div>
+    </div>
+
+    <!-- ЗАВДАННЯ 1–6: ВИБІР ЗІ СПИСКУ -->
+    <h3 style="color: var(--primary); font-size: 1.05rem; margin: 15px 0 10px 0;">Part A. Choose the correct option (Оберіть правильний варіант)</h3>
+    <ol class="question-list">
+        <li>
+            The reporter asked Eddy: “Do you intend to go to university?”<br>
+            ➔ The reporter asked Eddy 
+            <select class="gap-select" data-answer="if he intended">
+                <option value="">---</option>
+                <option value="if did he intend">if did he intend</option>
+                <option value="if he intended">if he intended</option>
+                <option value="if he intends">if he intends</option>
+            </select>
+            to go to university.
+        </li>
+
+        <li>
+            Chad asked Diane: “Is your father a dermatologist?”<br>
+            ➔ Chad wanted to know 
+            <select class="gap-select" data-answer="whether her father was">
+                <option value="">---</option>
+                <option value="whether was her father">whether was her father</option>
+                <option value="whether her father is">whether her father is</option>
+                <option value="whether her father was">whether her father was</option>
+            </select>
+            a dermatologist.
+        </li>
+
+        <li>
+            The manager asked me: “Have you got any qualifications in IT?”<br>
+            ➔ The manager asked me 
+            <select class="gap-select" data-answer="if I had got">
+                <option value="">---</option>
+                <option value="if I had got">if I had got</option>
+                <option value="if had I got">if had I got</option>
+                <option value="if I have got">if I have got</option>
+            </select>
+            any qualifications in IT.
+        </li>
+
+        <li>
+            Emma asked Bob: “Will you look for a job in summer?”<br>
+            ➔ Emma asked Bob 
+            <select class="gap-select" data-answer="whether he would look">
+                <option value="">---</option>
+                <option value="whether will he look">whether will he look</option>
+                <option value="whether he would look">whether he would look</option>
+                <option value="whether would he look">whether would he look</option>
+            </select>
+            for a job in summer.
+        </li>
+
+        <li>
+            The customer asked: “Can the electrician repair the security system today?”<br>
+            ➔ The customer wanted to know 
+            <select class="gap-select" data-answer="if the electrician could repair">
+                <option value="">---</option>
+                <option value="if the electrician can repair">if the electrician can repair</option>
+                <option value="if could the electrician repair">if could the electrician repair</option>
+                <option value="if the electrician could repair">if the electrician could repair</option>
+            </select>
+            the security system that day.
+        </li>
+
+        <li>
+            Ann asked her brother: “Did you pass the tryout yesterday?”<br>
+            ➔ Ann asked her brother 
+            <select class="gap-select" data-answer="whether he had passed">
+                <option value="">---</option>
+                <option value="whether did he pass">whether did he pass</option>
+                <option value="whether he had passed">whether he had passed</option>
+                <option value="whether he passes">whether he passes</option>
+            </select>
+            the tryout the day before.
+        </li>
+    </ol>
+
+    <!-- ЗАВДАННЯ 7–12: ВІДКРИТА ВІДПОВІДЬ (Доповнити речення в непрямій мові) -->
+    <h3 style="color: var(--primary); font-size: 1.05rem; margin: 20px 0 10px 0;">Part B. Report the questions (Перетворіть запитання у непряму мову, використовуючи <i>if</i> або <i>whether</i>)</h3>
+    <ol class="question-list" start="7">
+        <li>
+            Kate asked Tom: “Are you a builder?”<br>
+            ➔ Kate asked Tom <input type="text" class="gap-input sentence-input" placeholder="if / whether ..." data-answer="if he was a builder.|if he was a builder|whether he was a builder.|whether he was a builder">
+        </li>
+
+        <li>
+            The teacher asked us: “Do you know many jobs?”<br>
+            ➔ The teacher wanted to know <input type="text" class="gap-input sentence-input" placeholder="if / whether ..." data-answer="if we knew many jobs.|if we knew many jobs|whether we knew many jobs.|whether we knew many jobs">
+        </li>
+
+        <li>
+            He asked Mia: “Will you go to university?”<br>
+            ➔ He asked Mia <input type="text" class="gap-input sentence-input" placeholder="if / whether ..." data-answer="if she would go to university.|if she would go to university|whether she would go to university.|whether she would go to university">
+        </li>
+
+        <li>
+            She asked the nurse: “Do you work at a local hospital?”<br>
+            ➔ She asked the nurse <input type="text" class="gap-input sentence-input" placeholder="if / whether ..." data-answer="if she worked at a local hospital.|if she worked at a local hospital|whether she worked at a local hospital.|whether she worked at a local hospital|if he worked at a local hospital.|if he worked at a local hospital|whether he worked at a local hospital.|whether he worked at a local hospital">
+        </li>
+
+        <li>
+            Nick asked me: “Can you cook well?”<br>
+            ➔ Nick wanted to know <input type="text" class="gap-input sentence-input" placeholder="if / whether ..." data-answer="if I could cook well.|if I could cook well|whether I could cook well.|whether I could cook well">
+        </li>
+
+        <li>
+            The police officer asked the driver: “Did you see the accident?”<br>
+            ➔ The police officer asked the driver <input type="text" class="gap-input sentence-input" placeholder="if / whether ..." data-answer="if he had seen the accident.|if he had seen the accident|whether he had seen the accident.|whether he had seen the accident|if she had seen the accident.|if she had seen the accident|whether she had seen the accident.|whether she had seen the accident">
+        </li>
+    </ol>
+
+    <div class="exercise-footer">
+        <button class="check-btn" onclick="checkExercise(this)">Перевірити та надіслати</button>
+        <span class="result-badge"></span>
+    </div>
+</div>
+
+</div>
+
+<!-- Єдиний прихований аудіоплеєр для озвучування слів -->
+<audio id="globalAudioPlayer"></audio>
+
+<script>
+// ВСТАВТЕ СЮДИ ПОСИЛАННЯ НА ВАШ GOOGLE APPS SCRIPT
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbximm7x__GMfZUcgF6aDI9lrge4Q155BJp66IB8-0FgB2rGbcCbTksmWoFPeCJde6n70w/exec";
+
+// 1. Захист від копіювання, вирізання та правої кнопки миші
+document.addEventListener('contextmenu', e => e.preventDefault());
+document.addEventListener('copy', e => e.preventDefault());
+document.addEventListener('cut', e => e.preventDefault());
+
+document.addEventListener('paste', e => {
+    if (e.target.classList.contains('gap-input')) {
+        e.preventDefault();
+        alert("Вставка скопійованого тексту заборонена. Введіть відповідь самостійно.");
+    }
+});
+
+document.addEventListener('drop', e => e.preventDefault());
+
+// 2. Автозбереження та відновлення ПІБ і Класу учня
+const nameField = document.getElementById('studentName');
+const classField = document.getElementById('studentClass');
+
+if (nameField && localStorage.getItem('textbook_student_name')) {
+    nameField.value = localStorage.getItem('textbook_student_name');
+}
+if (classField && localStorage.getItem('textbook_student_class')) {
+    classField.value = localStorage.getItem('textbook_student_class');
+}
+
+if (nameField) {
+    nameField.addEventListener('input', () => {
+        localStorage.setItem('textbook_student_name', nameField.value);
+    });
+}
+if (classField) {
+    classField.addEventListener('input', () => {
+        localStorage.setItem('textbook_student_class', classField.value);
+    });
+}
+
+// 3. Єдиний блок озвучення (MP3 без подвоєння + запасний синтезатор + діалоги)
+const player = document.getElementById('globalAudioPlayer');
+let speechTimer = null;
+
+function stopAllAudio() {
+    if (speechTimer) {
+        clearTimeout(speechTimer);
+        speechTimer = null;
+    }
+    if (player) {
+        player.onerror = null;
+        player.pause();
+        player.currentTime = 0;
+    }
+    if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+    }
+     const fullBtn = document.getElementById('fullDialogBtn');
+    if (fullBtn) fullBtn.innerHTML = "🎧 Слухати весь діалог";
+   document.querySelectorAll('.dialogue-line').forEach(el => el.classList.remove('speaking-now'));
+}
+
+function playAudio(src, btnElement) {
+    stopAllAudio();
+
+    let fallbackText = "";
+    if (btnElement) {
+        const card = btnElement.closest('.vocab-item');
+        const wordEl = card ? card.querySelector('.vocab-word') : null;
+        fallbackText = btnElement.getAttribute('data-text') || (wordEl ? wordEl.textContent.trim() : "");
+    }
+
+    if (!src || !player) {
+        speakText(fallbackText);
+        return;
+    }
+
+    let fallbackTriggered = false;
+    const triggerFallback = () => {
+        if (!fallbackTriggered) {
+            fallbackTriggered = true;
+            speakText(fallbackText);
+        }
+    };
+
+    player.onerror = triggerFallback;
+    player.src = src;
+    player.play().catch(triggerFallback);
+}
+
+function speakText(text, options = {}) {
+    if (!text) return;
+    stopAllAudio();
+
+    if (!('speechSynthesis' in window)) return;
+
+    speechTimer = setTimeout(() => {
+        const utterance = new SpeechSynthesisUtterance(text.trim());
+        utterance.lang = 'en-US';
+        utterance.rate = options.rate || 0.9;
+        utterance.pitch = options.pitch || 1.0;
+
+        const voices = window.speechSynthesis.getVoices().filter(v => v.lang.toLowerCase().includes('en'));
+        if (voices.length > 0) {
+            let chosenVoice = null;
+            if (options.gender === 'female') {
+                chosenVoice = voices.find(v => /female|zira|hazel|susan|samantha|victoria|aria|jenny|google us english/i.test(v.name));
+            } else if (options.gender === 'male') {
+                chosenVoice = voices.find(v => /male|david|mark|george|daniel|ryan|guy|christopher/i.test(v.name));
+            }
+            utterance.voice = chosenVoice || voices[0];
+        }
+
+        if (options.lineEl) {
+            options.lineEl.classList.add('speaking-now');
+            utterance.onend = () => options.lineEl.classList.remove('speaking-now');
+            utterance.onerror = () => options.lineEl.classList.remove('speaking-now');
+        }
+
+        window.speechSynthesis.speak(utterance);
+    }, 60);
+}
+
+function speakDialogue(btn, gender, pitchVal) {
+    const lineEl = btn.closest('.dialogue-line');
+    const textEl = lineEl ? lineEl.querySelector('.speech-text') : null;
+    const text = textEl ? textEl.textContent.trim() : "";
+    if (!text) return;
+
+    speakText(text, {
+        gender: gender,
+        pitch: pitchVal || 1.0,
+        rate: 0.92,
+        lineEl: lineEl
+    });
+}
+// Керування загальним аудіозаписом усього діалогу (sounds/dialog.mp3)
+function toggleFullDialogue(src, btn) {
+    if (!player) return;
+
+    // Якщо саме цей файл зараз грає — ставимо на паузу
+    if (!player.paused && player.src.includes(src)) {
+        player.pause();
+        btn.innerHTML = "🎧 Продовжити діалог";
+        return;
+    }
+
+    // Якщо грав інший трек або синтезатор — зупиняємо все і вмикаємо діалог
+    const isPausedSameTrack = player.paused && player.src.includes(src) && player.currentTime > 0;
+    
+    if (!isPausedSameTrack) {
+        stopAllAudio();
+        player.src = src;
+        player.onerror = () => {
+            btn.innerHTML = "🎧 Слухати весь діалог";
+            alert("Файл " + src + " не знайдено. Перевірте папку sounds.");
+        };
+        player.onended = () => {
+            btn.innerHTML = "🎧 Слухати весь діалог";
+        };
+    } else if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        document.querySelectorAll('.dialogue-line').forEach(el => el.classList.remove('speaking-now'));
+    }
+
+    player.play().then(() => {
+        btn.innerHTML = "⏸ Пауза";
+    }).catch(() => {
+        btn.innerHTML = "🎧 Слухати весь діалог";
+    });
+}
+if ('speechSynthesis' in window) {
+    window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+}
+
+// 4. Перевірка кваліфікаційного тесту (допуск до основних вправ)
+function checkQualTest() {
+    const testBlock = document.getElementById('qualTestBlock');
+    if (!testBlock) return;
+    const fields = testBlock.querySelectorAll('.gap-input');
+    const badge = document.getElementById('qualResultBadge');
+    let correctCount = 0;
+
+    fields.forEach(field => {
+        const userVal = field.value.trim().toLowerCase();
+        const validAnswers = field.getAttribute('data-answer').split('|').map(a => a.trim().toLowerCase());
+
+        field.classList.remove('is-correct', 'is-wrong');
+
+        if (userVal !== "" && validAnswers.includes(userVal)) {
+            field.classList.add('is-correct');
+            correctCount++;
+        } else {
+            field.classList.add('is-wrong');
+        }
+    });
+
+    const total = fields.length;
+
+    if (correctCount === total) {
+        badge.textContent = `✅ Чудово! Усі ${total} з ${total} правильно. Доступ до вправ відкрито!`;
+        badge.style.color = '#16a34a';
+        unlockExercises();
+        localStorage.setItem('qual_test_passed', 'true');
+    } else {
+        badge.textContent = `❌ Правильно: ${correctCount} з ${total}. Виправте червоні поля та спробуйте ще раз.`;
+        badge.style.color = '#dc2626';
+    }
+}
+
+function unlockExercises() {
+    const wrapper = document.getElementById('mainExercisesWrapper');
+    const banner = document.getElementById('lockBanner');
+    if (wrapper) wrapper.classList.remove('locked-exercises');
+    if (banner) banner.style.display = 'none';
+}
+
+// Якщо хочете, щоб після оновлення сторінки допуск завжди блокувався знову — закоментуйте наступні 3 рядки:
+if (localStorage.getItem('qual_test_passed') === 'true') {
+   unlockExercises();
+}
+
+// 5. Перемішування речень у тесті допуску при кожному відкритті сторінки
+(function shuffleQualTest() {
+    const list = document.querySelector('#qualTestBlock .question-list');
+    if (!list) return;
+
+    const items = Array.from(list.children);
+    for (let i = items.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        list.appendChild(items[j]);
+        items.splice(j, 1);
+    }
+})();
+
+// 6. Універсальна функція перевірки основних вправ та відправки в Google Таблицю
+function checkExercise(btn) {
+    const studentName = document.getElementById('studentName').value.trim();
+    const studentClass = document.getElementById('studentClass').value.trim();
+
+    if (!studentName || !studentClass) {
+        alert("Будь ласка, введіть своє Прізвище, Ім'я та Клас у верхній частині сторінки!");
+        document.getElementById('studentName').focus();
+        return;
+    }
+
+    const card = btn.closest('.exercise-block');
+    const sheetName = card.getAttribute('data-sheet') || 'Загальна';
+    const fields = card.querySelectorAll('.gap-input, .gap-select');
+    const badge = card.querySelector('.result-badge');
+
+    let correctCount = 0;
+    let studentAnswers = [];
+
+    fields.forEach((field, index) => {
+        const userVal = field.value.trim().replace(/\s+/g, ' ');
+        const userLower = userVal.toLowerCase();
+
+        const validAnswers = field.getAttribute('data-answer')
+            .split('|')
+            .map(ans => ans.trim().toLowerCase());
+
+        field.classList.remove('is-correct', 'is-wrong');
+
+        if (userLower !== "" && validAnswers.includes(userLower)) {
+            field.classList.add('is-correct');
+            correctCount++;
+            studentAnswers.push(`${index + 1}) ${userVal} [+]`);
+        } else {
+            field.classList.add('is-wrong');
+            studentAnswers.push(`${index + 1}) ${userVal || "(пусто)"} [-]`);
+        }
+    });
+
+    const total = fields.length;
+    const percent = Math.round((correctCount / total) * 100);
+
+    badge.textContent = `Результат: ${correctCount} з ${total} (${percent}%)`;
+    badge.style.color = percent >= 70 ? '#16a34a' : '#dc2626';
+
+    btn.disabled = true;
+
+    if (SCRIPT_URL) {
+        badge.textContent += " — надсилання...";
+        const payload = {
+            sheetName: sheetName,
+            name: studentName,
+            studentClass: studentClass,
+            score: `${percent}% (${correctCount}/${total})`,
+            answers: studentAnswers.join(" | ")
+        };
+
+        fetch(SCRIPT_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        }).then(() => {
+            badge.textContent = `Результат: ${correctCount} з ${total} (${percent}%) — Надіслано!`;
+        }).catch(() => {
+            badge.textContent = `Результат: ${correctCount} з ${total} (${percent}%) — Помилка мережі`;
+            btn.disabled = false;
+        });
+    }
+}
+// 7. Інтерактивний слайдер професій (Jobs around us)
+const jobsData = [
+    { en: "Banker", ua: "банкір" },
+    { en: "Editor", ua: "редактор" },
+    { en: "Electrician", ua: "електрик" },
+    { en: "Engineer", ua: "інженер" },
+    { en: "Factory worker", ua: "робітник фабрики / заводу" },
+    { en: "IT specialist", ua: "ІТ-спеціаліст" },
+    { en: "Judge", ua: "суддя" },
+    { en: "Lawyer", ua: "юрист, адвокат" },
+    { en: "Nurse", ua: "медсестра / медбрат" },
+    { en: "Midwife", ua: "акушерка" },
+    { en: "Secretary", ua: "секретар" },
+    { en: "Sports instructor", ua: "спортивний інструктор, тренер" },
+    { en: "Tour guide", ua: "екскурсовод, гід" },
+    { en: "Travel agent", ua: "турагент" },
+    { en: "Tutor", ua: "репетитор, наставник" },
+    { en: "Vet", ua: "ветеринар" },
+    { en: "Waiter", ua: "офіціант" },
+    { en: "Waitress", ua: "офіціантка" },
+    { en: "Sailor", ua: "моряк" },
+    { en: "Artist", ua: "художник, митець" },
+    { en: "Carpenter", ua: "тесляр, столяр" },
+    { en: "Fitter", ua: "слюсар, монтажник" },
+    { en: "Fisherman", ua: "рибалка" },
+    { en: "Police officer", ua: "поліцейський" },
+    { en: "Soldier", ua: "солдат, військовий" },
+    { en: "Builder", ua: "будівельник" },
+    { en: "Farmer", ua: "фермер" },
+    { en: "Driver", ua: "водій" },
+    { en: "Hairdresser", ua: "перукар" },
+    { en: "Singer", ua: "співак / співачка" },
+    { en: "Doctor", ua: "лікар" },
+    { en: "Dancer", ua: "танцівник / танцівниця" },
+    { en: "Cook (chef)", ua: "кухар (шеф-кухар)" },
+    { en: "Actor", ua: "актор" },
+    { en: "Blacksmith", ua: "коваль" },
+    { en: "Businessman", ua: "бізнесмен, підприємець" },
+    { en: "Jeweller (goldsmith)", ua: "ювелір" },
+    { en: "Baker", ua: "пекар" },
+    { en: "Plumber", ua: "сантехнік, водопровідник" },
+    { en: "Teacher", ua: "вчитель / вчителька" },
+    { en: "Miner", ua: "шахтар" },
+    { en: "Model", ua: "модель" },
+    { en: "Shepherd", ua: "пастух, вівчар" },
+    { en: "Druggist", ua: "аптекар, фармацевт" },
+    { en: "Barman", ua: "бармен" },
+    { en: "Fireman", ua: "пожежник" },
+    { en: "Unemployed", ua: "безробітний" },
+    { en: "Musician", ua: "музикант" },
+    { en: "Salesman", ua: "продавець" },
+    { en: "Gardener", ua: "садівник" }
+];
+
+let currentJobIndex = 0;
+
+function renderJobSlide(autoSpeak = false) {
+    const job = jobsData[currentJobIndex];
+    const counterEl = document.getElementById('jobCounter');
+    const imgEl = document.getElementById('jobSlideImg');
+    const enEl = document.getElementById('jobTitleEn');
+    const uaEl = document.getElementById('jobTitleUa');
+
+    if (!enEl) return;
+
+    counterEl.textContent = `${currentJobIndex + 1} / ${jobsData.length}`;
+    enEl.textContent = job.en;
+    uaEl.textContent = job.ua;
+
+    // Підвантажуємо картинку відповідного слайду (1.jpg, 2.jpg ...), якщо вона існує
+    if (imgEl) {
+        imgEl.style.display = 'block';
+        imgEl.src = `pictures/jobs/${currentJobIndex + 1}.png`;
+    }
+
+    if (autoSpeak) {
+        speakCurrentJob();
+    }
+}
+
+function changeJobSlide(step) {
+    currentJobIndex = (currentJobIndex + step + jobsData.length) % jobsData.length;
+    renderJobSlide(true); // При гортанні автоматично озвучує нову професію
+}
+
+function speakCurrentJob() {
+    const text = jobsData[currentJobIndex].en.replace(/[()]/g, ', ');
+    speakText(text);
+}
+
+// Автоматично заповнюємо згортаний повний список професій
+(function buildJobsList() {
+    const grid = document.getElementById('jobsFullGrid');
+    if (!grid) return;
+
+    jobsData.forEach(job => {
+        const row = document.createElement('div');
+        row.className = 'vocab-row';
+        row.innerHTML = `
+            <span class="vocab-en" onclick="speakText('${job.en.replace(/[()]/g, ', ')}')">${job.en}</span>
+            <span class="vocab-ua">— ${job.ua}</span>
+        `;
+        grid.appendChild(row);
+    });
+})();
+
+</script>
+
+
+</body>
+</html>
+
