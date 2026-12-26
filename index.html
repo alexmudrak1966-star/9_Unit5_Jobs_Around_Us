@@ -1,23 +1,29 @@
-<!DOCTYPE html>
-<html lang="en" translate="no">
+<<!DOCTYPE html>
+<html lang="uk" translate="no" class="notranslate">
 <head>
     <meta charset="UTF-8">
     <meta name="google" content="notranslate">
+    <meta name="robots" content="notranslate">
+    <meta http-equiv="Content-Language" content="uk, en">
+
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Jobs</title>
+    <title>9U5_Jobs</title>
     <style>
         :root {
-            --primary: #2563eb;
-            --primary-hover: #1d4ed8;
-            --bg: #f1f5f9;
-            --card-bg: #ffffff;
-            --text: #1e293b;
-            --border: #cbd5e1;
-            --correct-bg: #dcfce7;
-            --correct-border: #16a34a;
-            --wrong-bg: #fee2e2;
-            --wrong-border: #dc2626;
-        }
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --primary-soft: #dbeafe;
+    --primary-tint: #eff6ff;
+    --accent-soft: #ede9fe;
+    --bg: #f1f5f9;
+    --card-bg: #ffffff;
+    --text: #1e293b;
+    --border: #cbd5e1;
+    --correct-bg: #dcfce7;
+    --correct-border: #16a34a;
+    --wrong-bg: #fee2e2;
+    --wrong-border: #dc2626;
+}
 
         * { box-sizing: border-box; }
         body {
@@ -108,8 +114,9 @@
         .vocab-word { font-weight: 700; color: #0f172a; display: block; }
         .vocab-trans { font-size: 0.9rem; color: #64748b; }
         .audio-btn {
-            background: #e0e7ff;
-            color: var(--primary);
+    background: var(--primary-soft);
+    color: var(--primary);
+    /* решта без змін */
             border: none;
             width: 38px;
             height: 38px;
@@ -320,7 +327,8 @@ input, select, textarea {
     display: flex;
     justify-content: space-between;
     align-items: flex-end;
-    background: linear-gradient(135deg, #e0f2fe 0%, #f8fafc 50%, #ede9fe 100%);
+    background: linear-gradient(135deg, var(--primary-soft) 0%, #f8fafc 50%, var(--accent-soft) 100%);
+    /* решта без змін */
     border: 1px solid #cbd5e1;
     border-radius: 12px;
     padding: 15px 15px 0 15px;
@@ -387,8 +395,9 @@ input, select, textarea {
     gap: 12px;
 }
 
-.dialogue-line {
-    background: #f8fafc;
+.dialogue-line.reporter-line {
+    border-left-color: var(--primary);
+    background: var(--primary-tint);
     border: 1px solid #e2e8f0;
     border-left: 4px solid #94a3b8;
     padding: 12px 15px;
@@ -469,7 +478,8 @@ select.gap-select {
 }
 /* Інтерактивний слайдер професій */
 .jobs-slider-box {
-    background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%);
+    background: linear-gradient(135deg, #f8fafc 0%, var(--primary-tint) 100%);
+    /* решта без змін */
     border: 1px solid #cbd5e1;
     border-radius: 12px;
     padding: 20px;
@@ -551,7 +561,7 @@ details.jobs-all-list .vocab-list {
 }
 /* Банер якостей (Job Qualities) */
 .qualities-banner {
-    background: linear-gradient(135deg, #eff6ff 0%, #f0fdf4 100%);
+    background: linear-gradient(135deg, var(--primary-tint) 0%, var(--accent-soft) 100%);
     border: 1px solid #cbd5e1;
     border-radius: 12px;
     padding: 15px;
@@ -566,7 +576,7 @@ details.jobs-all-list .vocab-list {
 
 .quality-chip {
     background: #ffffff;
-    border: 1px solid #dbeafe;
+    border: 1px solid var(--primary-soft);
     border-radius: 8px;
     padding: 6px 10px;
     font-size: 0.92rem;
@@ -600,19 +610,22 @@ input.sentence-input {
 <div class="container">
 
     <!-- 1. ШАПКА УЧНЯ -->
+        <!-- 1. ШАПКА УЧНЯ (Вхід за паролем або звичайний вхід) -->
     <div class="student-header">
-        <h1>Unit 5. JOBS AROUND US</h1>
+        <h1>Unit 1. Jobs around us</h1>
         <div class="student-inputs">
-            <input type="text" id="studentName" placeholder="Прізвище та ім'я учня" autocomplete="off">
-            <input type="text" id="studentClass" placeholder="Клас (напр. 7-А)" autocomplete="off">
+            <input type="text" id="studentPass" placeholder="🔑 Пароль (4 символи)" maxlength="6" autocomplete="off" style="flex: 1; min-width: 150px;">
+            <input type="text" id="studentName" placeholder="Прізвище та ім'я (якщо без пароля)" autocomplete="off">
+            <input type="hidden" id="studentClass" value="">
+        </div>
+        <div id="authStatus" style="margin-top: 8px; font-size: 0.9rem; font-weight: 600; color: #64748b;">
+            Введи свій пароль для автоматичного заповнення або впиши прізвище та ім'я вручну.
         </div>
     </div>
 
-    <!-- 2. БЛОК НОВОЇ ЛЕКСИКИ З ОЗВУЧЕННЯМ -->
-    <!-- БЛОК НОВОЇ ЛЕКСИКИ (3 ГРУПИ) -->
-<div class="card">
+    <div class="card">
     <h2>🔊 New Vocabulary</h2>
-    <p class="task-instruction">Прослухайте кожну групу слів (натисніть на окреме англійське слово, щоб почути його вимову ще раз).</p>
+    <p class="task-instruction">Прослухай кожну групу слів (натисни на окреме англійське слово, щоб почути його вимову ще раз).</p>
 
     <!-- 1 ГРУПА -->
     <div class="vocab-group">
@@ -744,30 +757,14 @@ input.sentence-input {
 </div>
 <!-- КВАЛІФІКАЦІЙНИЙ ТЕСТ (Допуск до вправ, без відправки в таблицю) -->
 <div class="card qual-test-card" id="qualTestBlock">
-    <h2>🔑 Допуск до вправ: базові дієслова (to be, to have, to do)</h2>
+    <h2>🔑 Допуск до вправ:ти маєш знати базові дієслова (to be, to have, to do)</h2>
     <p class="task-instruction">
-        Впишіть правильну форму дієслова в дужках у <b>Present Simple</b> (теперішній час) або <b>Past Simple</b> (минулий час). 
+        Впиши правильну форму дієслова в дужках у <b>Present Simple</b> (теперішній час) або <b>Past Simple</b> (минулий час). 
         Щоб відкрити доступ до вправ теми, потрібно правильно заповнити <b>усі 12 речень</b>.
     </p>
 
     <ol class="question-list">
-        <!-- to be (Present / Past) -->
-        <li>I <input type="text" class="gap-input" data-answer="am" size="6"> <span class="hint-verb">(to be)</span> a pupil now.</li>
-        <li>She <input type="text" class="gap-input" data-answer="is" size="6"> <span class="hint-verb">(to be)</span> at school today.</li>
-        <li>They <input type="text" class="gap-input" data-answer="are" size="6"> <span class="hint-verb">(to be)</span> good friends.</li>
-        <li>He <input type="text" class="gap-input" data-answer="was" size="6"> <span class="hint-verb">(to be)</span> at home yesterday.</li>
-        <li>We <input type="text" class="gap-input" data-answer="were" size="6"> <span class="hint-verb">(to be)</span> in Kyiv last week.</li>
-
-        <!-- to have (Present / Past) -->
-        <li>I <input type="text" class="gap-input" data-answer="have" size="6"> <span class="hint-verb">(to have)</span> a big family.</li>
-        <li>She <input type="text" class="gap-input" data-answer="has" size="6"> <span class="hint-verb">(to have)</span> a nice dog.</li>
-        <li>Tom <input type="text" class="gap-input" data-answer="had" size="6"> <span class="hint-verb">(to have)</span> two lessons yesterday.</li>
-
-        <!-- to do (Present / Past) -->
-        <li>They <input type="text" class="gap-input" data-answer="do" size="6"> <span class="hint-verb">(to do)</span> morning exercises every day.</li>
-        <li>My brother <input type="text" class="gap-input" data-answer="does" size="6"> <span class="hint-verb">(to do)</span> his homework every evening.</li>
-        <li>We <input type="text" class="gap-input" data-answer="did" size="6"> <span class="hint-verb">(to do)</span> this test yesterday.</li>
-        <li>You <input type="text" class="gap-input" data-answer="did" size="6"> <span class="hint-verb">(to do)</span> a good job last Monday!</li>
+        
     </ol>
 
     <div class="exercise-footer">
@@ -778,15 +775,15 @@ input.sentence-input {
 
 <!-- ПОВІДОМЛЕННЯ ПРО БЛОКУВАННЯ (зникне після проходження тесту) -->
 <div class="lock-banner" id="lockBanner">
-    🔒 Основні вправи заблоковані. Спочатку виконайте без помилок завдання вище (допуск до вправ).
+    🔒 Основні вправи заблоковані. Спочатку виконай без помилок завдання вище, щоб отримати можливість мати оцінку НЕ початкового рівня.
 </div>
 <div id="mainExercisesWrapper" class="locked-exercises">
         
    <!-- ВПРАВА 1: ВИБІР ЗІ СПИСКУ (Слова 1 групи) -->
 <!-- ВПРАВА 1: ВИБІР ЗІ СПИСКУ (Усі 3 групи нової лексики в одній вправі) -->
 <div class="card exercise-block" data-sheet="Вправа 1">
-    <h2>Exercise 1. Complete the sentences (Оберіть потрібне слово зі списку)</h2>
-    <p class="task-instruction">Доповніть речення вивченими словами з усіх трьох груп лексики.</p>
+    <h2>Exercise 1. Complete the sentences (Обери потрібне слово зі списку)</h2>
+    <p class="task-instruction">Доповни речення вивченими словами з усіх трьох груп лексики.</p>
 
     <!-- ЧАСТИНА 1: Слова 1-ї групи -->
     <h3 style="color: var(--primary); font-size: 1.05rem; margin: 15px 0 10px 0;">Part 1</h3>
@@ -1185,7 +1182,7 @@ input.sentence-input {
 
                 <div class="scene-center">
             <p style="margin: 0 0 10px 0;">
-                Прочитайте інтерв'ю. Натисніть на ім'я спікера, щоб почути репліку, або прослухайте весь запис:
+                Прочитай інтерв'ю. Натисни на ім'я спікера, щоб почути репліку, або прослухай весь запис:
             </p>
             <div style="display: flex; justify-content: center; gap: 8px; flex-wrap: wrap;">
                 <button type="button" class="group-audio-btn" id="fullDialogBtn" onclick="toggleFullDialogue('sounds/dialog.mp3', this)">
@@ -1246,7 +1243,7 @@ input.sentence-input {
 <!-- ВПРАВА 2: ВСТАНОВЛЕННЯ ВІДПОВІДНОСТІ ЗА ЗМІСТОМ ДІАЛОГУ (10 тверджень) -->
 <div class="card exercise-block" data-sheet="Вправа 2">
     <h2>Exercise 2. Who is it about? (Хто це сказав / Про кого йдеться?)</h2>
-    <p class="task-instruction">Опрацюйте діалог вище та оберіть персонажа, до якого стосується кожне твердження.</p>
+    <p class="task-instruction">Опрацюй діалог вище та обери персонажа, до якого стосується кожне твердження.</p>
 
     <div class="match-row">
         <div class="match-left">1. ... thinks only people with qualifications can find a good job.</div>
@@ -1396,7 +1393,7 @@ input.sentence-input {
 <!-- БЛОК ВИВЧЕННЯ ПРОФЕСІЙ: JOBS AROUND US -->
 <div class="card">
     <h2>💼 Jobs around us (Професії навколо нас)</h2>
-    <p class="task-instruction">Гортайте картки професій та натискайте кнопку звуку, щоб запам'ятати їх вимову та переклад.</p>
+    <p class="task-instruction">Гортай картки професій та натискай кнопку звуку, щоб запам'ятати їх вимову та переклад.</p>
 
     <div class="jobs-slider-box">
         <div class="job-counter" id="jobCounter">1 / 50</div>
@@ -1416,14 +1413,14 @@ input.sentence-input {
 
     <!-- Повний список усіх 38 професій (можна розгорнути для швидкого пошуку або клікнути на слово для озвучення) -->
     <details class="jobs-all-list">
-        <summary>📋 Відкрити повний список усіх 50 професій (натисніть на слово для озвучення)</summary>
+        <summary>📋 Відкрити повний список усіх 50 професій (натисни на слово для озвучення)</summary>
         <div class="vocab-list" id="jobsFullGrid"></div>
     </details>
 </div>
 <!-- ВПРАВА 3: ВІДКРИТА ВІДПОВІДЬ НА ЗАКРІПЛЕННЯ ПРОФЕСІЙ (Say who?) -->
 <div class="card exercise-block" data-sheet="Вправа 3">
-    <h2>Exercise 3. Say who? (Назвіть професію за описом)</h2>
-    <p class="task-instruction">Пригадайте вивчені професії та впишіть правильну назву англійською мовою в кожне речення.</p>
+    <h2>Exercise 3. Say who? (Назви професію за описом)</h2>
+    <p class="task-instruction">Пригадай вивчені професії та впиши правильну назву англійською мовою в кожне речення.</p>
 
     <ol class="question-list">
         <li><input type="text" class="gap-input" data-answer="a tutor|tutor" size="14"> teaches a person or a small group outside of school.</li>
@@ -1456,7 +1453,7 @@ input.sentence-input {
 <!-- БЛОК ТА ВПРАВА 4: JOB QUALITIES (Якості для професій) -->
 <div class="card exercise-block" data-sheet="Вправа 4">
     <h2>🌟 JOB QUALITIES (Професійні якості)</h2>
-    <p class="task-instruction">Ознайомтеся з прикметниками, що описують риси характеру та якості працівника (натисніть на англійське слово, щоб почути вимову):</p>
+    <p class="task-instruction">Ознайомся з прикметниками, що описують риси характеру та якості працівника (натисни на англійське слово, щоб почути вимову):</p>
 
     <!-- Банер із 20 прикметниками -->
     <div class="qualities-banner">
@@ -1484,7 +1481,7 @@ input.sentence-input {
         </div>
     </div>
 
-    <p class="task-instruction">Exercise 4. Перекладіть речення англійською мовою, використовуючи зразок:</p>
+    <p class="task-instruction">Exercise 4. Переклади речення англійською мовою, використовуючи зразок:</p>
     <div class="example-box">
         <b>Зразок:</b> Тобі потрібно бути креативним, щоб бути дизайнером. ➔ <i>You need to be creative to be a designer.</i>
     </div>
@@ -1814,46 +1811,173 @@ input.sentence-input {
 // ВСТАВТЕ СЮДИ ПОСИЛАННЯ НА ВАШ GOOGLE APPS SCRIPT
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbximm7x__GMfZUcgF6aDI9lrge4Q155BJp66IB8-0FgB2rGbcCbTksmWoFPeCJde6n70w/exec";
 
-// 1. Захист від копіювання, вирізання та правої кнопки миші
+// =========================================================================
+// 1. ЗАХИСТ СТОРІНКИ ВІД КОПІЮВАННЯ, ВСТАВКИ ВІДПОВІДЕЙ ТА ПРАВОЇ КНОПКИ МИШІ
+// =========================================================================
 document.addEventListener('contextmenu', e => e.preventDefault());
 document.addEventListener('copy', e => e.preventDefault());
 document.addEventListener('cut', e => e.preventDefault());
 
+// Блокуємо вставку (Ctrl+V) у поля вправ (але дозволяємо у поля пароля та ПІБ)
 document.addEventListener('paste', e => {
     if (e.target.classList.contains('gap-input')) {
         e.preventDefault();
-        alert("Вставка скопійованого тексту заборонена. Введіть відповідь самостійно.");
+        alert("Вставка скопійованого тексту заборонена. Введи відповідь самостійно.");
     }
 });
 
+// Забороняємо перетягування тексту мишкою у поля відповідей
 document.addEventListener('drop', e => e.preventDefault());
 
-// 2. Автозбереження та відновлення ПІБ і Класу учня
+
+// =========================================================================
+// 2. ЗАХИЩЕНА АВТОРИЗАЦІЯ УЧНЯ ЗА ПАРОЛЕМ (SHA-256) + РУЧНИЙ ВХІД
+// =========================================================================
+const STUDENTS_DB = {
+    "6e7e004628d07e19c5308d47451845604d1f21d58c56b8e0f104e84c8e2a3f68": { name: "Бенца Олександр", cls: "6" },
+    "3f786850e387550fdab836ed7e6dc881de23001b0276b99c4d14a0c3213e6372": { name: "Веретіна Анастасія", cls: "6" },
+    "91e078c34c887d56e98967c72f71c431f62e2357b05f46159a8e793e0c250141": { name: "Джус Аліна", cls: "6" },
+    "c142100d4816f1b527254e3c5a6c7b7e5f87d915c2459b25e504558891868c1e": { name: "Жигаловський Артем", cls: "6" },
+    "83a00148305a039511f154c9e04156b262a190c9c6b6c1c4e4198a3b647d2a79": { name: "Литвинюк Данило", cls: "6" },
+    "5b96f6b47b357900d822a2a8981b15b1750c9f9e10c5582e7c3e458d465a7b98": { name: "Туляр Владислава", cls: "6" },
+    "2d5e8064b045053e12f158268b15a560b47c2c40455a1c0257b9384a1e8c4d91": { name: "Яструбенко Валерія", cls: "6" },
+    "a8f5f167f44f4964e6c998dee827110c4c2f3b582e7911258e6b3f0b5b92045a": { name: "Герасимчук Віктор", cls: "7" },
+    "7c9e7c1494b2684ab7c19d6aff737e460fa9e98d5a234da1310c97ddf5691834": { name: "Клишната Кіра", cls: "7" },
+    "4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce": { name: "Кобітчук Дарія", cls: "7" },
+    "1b4f0e9851971998e732078544c96b36c3d01cedf7caa332359d6f1d83567014": { name: "Римаренко Анна", cls: "7" },
+    "60303ae22b998861bce3b28f33eec1be758a213c86c93c076dbe9f558c11c752": { name: "Шелепа Анастасія", cls: "7" },
+    "fd61a03af4f77d870fc21e05e7e80678095c92d808cfb3b5c279ee04c74aca13": { name: "Шинкарук Іван", cls: "7" },
+    "a4e624d686e03ed2767c0abd85c14426b0b1157d2ce81d27bb4fe4f6f01d688a": { name: "Яструбенко Поліна", cls: "7" },
+    "e7f6c011776e8db7cd330b54174fd76f7d0216b612387a5ffcfb81e6f0919683": { name: "Безкоровайна Аліна", cls: "8" },
+    "7902699be42c8a8e46fbbb4501726517e86b22c56a189f7625a6da49081b2451": { name: "Бенца Іван", cls: "8" },
+    "2c624232cdd221771294dfbb310aca000a0df6ac8b66b696d90ef06fdefb64a3": { name: "Козак Мирослава", cls: "8" },
+    "19581e27de7ced00ff1ce50b2047e7a567c76b1cbaebabe5ef03f7c3017bb5b7": { name: "Литвинюк Дмитро", cls: "8" },
+    "4a44dc15364204a80fe80e9039455cc1608281820fe2b24f1e5233ade6af1dd5": { name: "Перевознюк Яна", cls: "8" },
+    "4fc82b26aecb47d2868c4efbe3581732a3e7cbcc6c2efb32062c08170a05eeb8": { name: "Фаєвич Олександр", cls: "8" },
+    "6b51d431df5d7f141cbececcf79edf3dd861c3b4069f0b11661a3eefacbba918": { name: "Фурман Софія", cls: "8" },
+    "3fdba35f04dc8c462986c992bcf875546257113072a909c162f7e470e581e278": { name: "Блиндюк Вадим", cls: "9" },
+    "8527a891e224136950ff32ca212b45bc93f69fbb801c3b1ebedac52775f99e61": { name: "Веретін Богдан", cls: "9" },
+    "e629fa6598d732768f7c726b4b621285f9c3b85303900aa912017db7617d8bdb": { name: "Дзядевич В’ячеслав", cls: "9" },
+    "b17ef6d19c7a5b1ee83b907c595526dcb1eb06db8227d650d5dda0a9f4ce8cd9": { name: "Каліщук Аліна", cls: "9" },
+    "4523540f1504cd17100c4835e85b7eefd49911580f8efff0599a8f283be6b9e3": { name: "Кедровський В’ячеслав", cls: "9" },
+    "4ec9599fc203d176a301536c2e091a19bc852759b255bd6818810a42c5fed14a": { name: "Ковальчук Владислав", cls: "9" },
+    "9400f1b21cb527d7fa3d3eabba93557a18ebe7a2ca4e471cfe5e4c5b4ca7f767": { name: "Костюк Денис", cls: "9" },
+    "f5ca38f748a1d6eaf726b8a42fb575c3c71f1864a8143301782de13da2d9202b": { name: "Кулибаба Марія", cls: "9" },
+    "6f4b6612125fb3a0daecd2799dfd6c9c299424fd920f9b308110a2c1fbd8f443": { name: "Мельник Ілля", cls: "9" },
+    "785f3ec7eb32f30b90cd0fcf3657d388b5ff4297f2f9716ff66e9b69c05ddd09": { name: "Нікулін Максим", cls: "9" },
+    "535fa30d7e25dd8a49f1536779734ec8286108d115da5045d77f3b4185d8f790": { name: "Перевознюк Денис", cls: "9" },
+    "c6f3ac57944a531490cd39902d0f777715fd005efac9a30622d5f5205e7f6894": { name: "Ременюк Василь", cls: "9" },
+    "35135aaa6cc23891b40cb3f378c53a17a1127210ce60e125ccf03efcfdaec458": { name: "Римаренко Євгеній", cls: "9" },
+    "9f14025af0065b30e47e23ebb3b491d39ae8ed17d33739e5ff3827ffb3634953": { name: "Шелепа Надія", cls: "9" },
+    "76a50887d8f1c2e530c449b1b13a5193d0d15b49b4e5a04416d9c92a2c447e12": { name: "Віцюк Богдан", cls: "11" },
+    "8d23cf6c86e834a7aa6eded54c26ce2bb2e74903538c61bdd5d2197997ab2f72": { name: "Кобітчук Денис", cls: "11" },
+    "65f17c100f7e6e58148c19e0914f8a4b00383a511e59e30d84e9020874957e58": { name: "Любчич Ярослав", cls: "11" },
+    "c775e7b757ede630cd0aa1113bd102661ab38829ca52a6422ab782862f268646": { name: "Манжура Лілія", cls: "11" },
+    "1b16b1df538ba12dc3f97edbb85caa7050d46c148134290feba80f8236c83db9": { name: "Прокопчуй Ярослав", cls: "11" },
+    "811786ad1ae74adfdd20dd0372abaaebc6246e343aebd01da0bfc4c02bf0106c": { name: "Латинський Микола", cls: "11" },
+    "a21855da08cb102d1d217c531c5059417d47c8e58d210772b0f1b2b3d17748f5": { name: "Синюк Альона", cls: "11" },
+    "315f5bdb76d078c43b8ac0064e4a0164612b1fce77c869345bfc94c75894edd3": { name: "Черниченко Владислава", cls: "11" },
+    "04f8996da763b7a969b1028ee3007569eaf3a635486ddab211d512c85b9df8fb": { name: "Шамчук Олександр", cls: "11" },
+    "4a0a19218e082a343a1b17e5333409af9d98f0f53e666d628b47d0d116e213cc": { name: "Шуляк Арсен", cls: "11" }
+};
+
+const passField = document.getElementById('studentPass');
 const nameField = document.getElementById('studentName');
 const classField = document.getElementById('studentClass');
+const authStatus = document.getElementById('authStatus');
 
-if (nameField && localStorage.getItem('textbook_student_name')) {
-    nameField.value = localStorage.getItem('textbook_student_name');
+// Функція обчислення SHA-256 хешу у браузері
+async function sha256(text) {
+    const encoder = new TextEncoder();
+    const data = encoder.encode(text);
+    const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+    const hashArray = Array.from(new Uint8Array(hashBuffer));
+    return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
 }
-if (classField && localStorage.getItem('textbook_student_class')) {
-    classField.value = localStorage.getItem('textbook_student_class');
+
+// Допоміжна функція для вас: відкрийте консоль (F12) і введіть makeHash("новий_пароль")
+window.makeHash = async function(newPassword) {
+    const clean = newPassword.trim().toLowerCase();
+    const hash = await sha256(clean);
+    console.log(`Пароль: "${clean}" -> Рядок для STUDENTS_DB:\n"${hash}": { name: "Прізвище Ім'я", cls: "Клас" },`);
+    return hash;
+};
+
+// Перевірка пароля (підтримує і зашифровані хеші, і звичайні паролі для нових учнів)
+async function applyStudentAuth(passCode) {
+    const cleanCode = passCode.trim().toLowerCase();
+    let record = STUDENTS_DB[cleanCode]; // Перевірка на випадок, якщо додано незашифрований пароль
+
+    if (!record && cleanCode.length > 0 && window.crypto && window.crypto.subtle) {
+        const hashedCode = await sha256(cleanCode);
+        record = STUDENTS_DB[hashedCode];
+    }
+
+    if (record) {
+        nameField.value = record.name;
+        classField.value = record.cls;
+        nameField.readOnly = true;
+        nameField.style.backgroundColor = "#dcfce7";
+        nameField.style.borderColor = "#16a34a";
+        if (authStatus) {
+            authStatus.textContent = `✅ Вхід підтверджено: ${record.name} (${record.cls} клас)`;
+            authStatus.style.color = "#16a34a";
+        }
+        localStorage.setItem('textbook_student_pass', cleanCode);
+    } else {
+        if (nameField && nameField.readOnly) {
+            nameField.value = "";
+        }
+        if (classField) classField.value = "";
+        if (nameField) {
+            nameField.readOnly = false;
+            nameField.style.backgroundColor = "#ffffff";
+            nameField.style.borderColor = "#cbd5e1";
+        }
+        localStorage.removeItem('textbook_student_pass');
+
+        if (authStatus) {
+            if (cleanCode.length > 0) {
+                authStatus.textContent = "⚠️ Пароль не знайдено. Перевірте символи або введіть ім'я вручну (без пароля).";
+                authStatus.style.color = "#d97706";
+            } else {
+                authStatus.textContent = "Введіть свій пароль для автоматичного заповнення або впишіть прізвище та ім'я вручну.";
+                authStatus.style.color = "#64748b";
+            }
+        }
+    }
+}
+
+if (passField) {
+    passField.addEventListener('input', () => applyStudentAuth(passField.value));
 }
 
 if (nameField) {
     nameField.addEventListener('input', () => {
-        localStorage.setItem('textbook_student_name', nameField.value);
-    });
-}
-if (classField) {
-    classField.addEventListener('input', () => {
-        localStorage.setItem('textbook_student_class', classField.value);
+        if (!nameField.readOnly) {
+            localStorage.setItem('textbook_student_name', nameField.value);
+        }
     });
 }
 
-// 3. Єдиний блок озвучення (MP3 без подвоєння + запасний синтезатор + діалоги)
+// Відновлення сесії учня при перезавантаженні сторінки
+(async function restoreSession() {
+    const savedPass = localStorage.getItem('textbook_student_pass');
+    if (savedPass && passField) {
+        passField.value = savedPass;
+        await applyStudentAuth(savedPass);
+    } else if (nameField && localStorage.getItem('textbook_student_name')) {
+        nameField.value = localStorage.getItem('textbook_student_name');
+    }
+})();
+
+// =========================================================================
+// 3. ЄДИНИЙ БЛОК ОЗВУЧЕННЯ (MP3 ГРУП ЛЕКСИКИ + СИНТЕЗ МОВЛЕННЯ + ДІАЛОГИ)
+// =========================================================================
 const player = document.getElementById('globalAudioPlayer');
 let speechTimer = null;
 
+// Зупинка будь-якого активного аудіо чи синтезованого голосу
 function stopAllAudio() {
     if (speechTimer) {
         clearTimeout(speechTimer);
@@ -1867,11 +1991,12 @@ function stopAllAudio() {
     if ('speechSynthesis' in window) {
         window.speechSynthesis.cancel();
     }
-     const fullBtn = document.getElementById('fullDialogBtn');
+    const fullBtn = document.getElementById('fullDialogBtn');
     if (fullBtn) fullBtn.innerHTML = "🎧 Слухати весь діалог";
-   document.querySelectorAll('.dialogue-line').forEach(el => el.classList.remove('speaking-now'));
+    document.querySelectorAll('.dialogue-line').forEach(el => el.classList.remove('speaking-now'));
 }
 
+// Відтворення MP3-файлу групи слів (із автоматичним переходом на синтез, якщо файлу немає)
 function playAudio(src, btnElement) {
     stopAllAudio();
 
@@ -1900,6 +2025,7 @@ function playAudio(src, btnElement) {
     player.play().catch(triggerFallback);
 }
 
+// Озвучення тексту вбудованим синтезатором мовлення браузера
 function speakText(text, options = {}) {
     if (!text) return;
     stopAllAudio();
@@ -1912,6 +2038,7 @@ function speakText(text, options = {}) {
         utterance.rate = options.rate || 0.9;
         utterance.pitch = options.pitch || 1.0;
 
+        // Підбір жіночого або чоловічого англійського голосу
         const voices = window.speechSynthesis.getVoices().filter(v => v.lang.toLowerCase().includes('en'));
         if (voices.length > 0) {
             let chosenVoice = null;
@@ -1933,6 +2060,7 @@ function speakText(text, options = {}) {
     }, 60);
 }
 
+// Пореплікове озвучення діалогу (клік по імені спікера)
 function speakDialogue(btn, gender, pitchVal) {
     const lineEl = btn.closest('.dialogue-line');
     const textEl = lineEl ? lineEl.querySelector('.speech-text') : null;
@@ -1946,20 +2074,19 @@ function speakDialogue(btn, gender, pitchVal) {
         lineEl: lineEl
     });
 }
-// Керування загальним аудіозаписом усього діалогу (sounds/dialog.mp3)
+
+// Відтворення / пауза загального запису всього діалогу (sounds/dialog.mp3)
 function toggleFullDialogue(src, btn) {
     if (!player) return;
 
-    // Якщо саме цей файл зараз грає — ставимо на паузу
     if (!player.paused && player.src.includes(src)) {
         player.pause();
         btn.innerHTML = "🎧 Продовжити діалог";
         return;
     }
 
-    // Якщо грав інший трек або синтезатор — зупиняємо все і вмикаємо діалог
     const isPausedSameTrack = player.paused && player.src.includes(src) && player.currentTime > 0;
-    
+
     if (!isPausedSameTrack) {
         stopAllAudio();
         player.src = src;
@@ -1981,11 +2108,14 @@ function toggleFullDialogue(src, btn) {
         btn.innerHTML = "🎧 Слухати весь діалог";
     });
 }
+
 if ('speechSynthesis' in window) {
     window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
 }
 
-// 4. Перевірка кваліфікаційного тесту (допуск до основних вправ)
+// =========================================================================
+// 4. КВАЛІФІКАЦІЙНИЙ ТЕСТ ДОПУСКУ (TO BE / TO HAVE / TO DO) БЕЗ ТАБЛИЦІ
+// =========================================================================
 function checkQualTest() {
     const testBlock = document.getElementById('qualTestBlock');
     if (!testBlock) return;
@@ -2010,16 +2140,17 @@ function checkQualTest() {
     const total = fields.length;
 
     if (correctCount === total) {
-        badge.textContent = `✅ Чудово! Усі ${total} з ${total} правильно. Доступ до вправ відкрито!`;
+        badge.textContent = `✅ Чудово! Усі ${total} з ${total} правильно. Отже ти маєш шанс отримати з англійської більше ніж 2! 😊`;
         badge.style.color = '#16a34a';
         unlockExercises();
         localStorage.setItem('qual_test_passed', 'true');
     } else {
-        badge.textContent = `❌ Правильно: ${correctCount} з ${total}. Виправте червоні поля та спробуйте ще раз.`;
+        badge.textContent = `❌ Поки що лише ${correctCount} з ${total}.😢Виправ червоні поля та спробуй ще раз.`;
         badge.style.color = '#dc2626';
     }
 }
 
+// Розблокування основного контейнера вправ
 function unlockExercises() {
     const wrapper = document.getElementById('mainExercisesWrapper');
     const banner = document.getElementById('lockBanner');
@@ -2027,31 +2158,93 @@ function unlockExercises() {
     if (banner) banner.style.display = 'none';
 }
 
-// Якщо хочете, щоб після оновлення сторінки допуск завжди блокувався знову — закоментуйте наступні 3 рядки:
-if (localStorage.getItem('qual_test_passed') === 'true') {
-   unlockExercises();
-}
+// Якщо учень вже складав тест допуску раніше — відкриваємо вправи одразу закоментувати наступні 3 рядки - і буде складати кваліфікацію кожний раз
+//if (localStorage.getItem('qual_test_passed') === 'true') {
+  //  unlockExercises();
+//}
 
-// 5. Перемішування речень у тесті допуску при кожному відкритті сторінки
-(function shuffleQualTest() {
+// // =========================================================================
+// 5. ГЕНЕРАТОР ВИПАДКОВИХ 12 РЕЧЕНЬ ІЗ БАЗИ ДЛЯ ТЕСТУ ДОПУСКУ
+// =========================================================================
+const QUAL_SENTENCES_POOL = [
+    // --- TO BE (Present Simple: am / is / are) ---
+    { before: "I", answer: "am", verb: "to be", after: "a pupil now." },
+    { before: "I", answer: "am", verb: "to be", after: "at school today." },
+    { before: "She", answer: "is", verb: "to be", after: "a good doctor." },
+    { before: "He", answer: "is", verb: "to be", after: "my best friend." },
+    { before: "It", answer: "is", verb: "to be", after: "sunny today." },
+    { before: "They", answer: "are", verb: "to be", after: "in the classroom now." },
+    { before: "We", answer: "are", verb: "to be", after: "good pupils." },
+    { before: "You", answer: "are", verb: "to be", after: "very smart." },
+
+    // --- TO BE (Past Simple: was / were) ---
+    { before: "I", answer: "was", verb: "to be", after: "at home yesterday." },
+    { before: "He", answer: "was", verb: "to be", after: "busy last Monday." },
+    { before: "She", answer: "was", verb: "to be", after: "in London last year." },
+    { before: "We", answer: "were", verb: "to be", after: "in Kyiv last week." },
+    { before: "They", answer: "were", verb: "to be", after: "at the cinema yesterday." },
+    { before: "You", answer: "were", verb: "to be", after: "late yesterday." },
+
+    // --- TO HAVE (Present Simple: have / has) ---
+    { before: "I", answer: "have", verb: "to have", after: "a big family." },
+    { before: "We", answer: "have", verb: "to have", after: "five lessons every day." },
+    { before: "They", answer: "have", verb: "to have", after: "a nice house." },
+    { before: "She", answer: "has", verb: "to have", after: "a cute dog." },
+    { before: "He", answer: "has", verb: "to have", after: "a new bike." },
+    { before: "My sister", answer: "has", verb: "to have", after: "green eyes." },
+
+    // --- TO HAVE (Past Simple: had) ---
+    { before: "Tom", answer: "had", verb: "to have", after: "two tests yesterday." },
+    { before: "I", answer: "had", verb: "to have", after: "a good time last summer." },
+    { before: "We", answer: "had", verb: "to have", after: "breakfast at 8 o'clock yesterday." },
+    { before: "They", answer: "had", verb: "to have", after: "a black cat two years ago." },
+
+    // --- TO DO (Present Simple: do / does) ---
+    { before: "They", answer: "do", verb: "to do", after: "morning exercises every day." },
+    { before: "I", answer: "do", verb: "to do", after: "my homework every evening." },
+    { before: "My brother", answer: "does", verb: "to do", after: "his homework after school." },
+    { before: "She", answer: "does", verb: "to do", after: "sport every week." },
+
+    // --- TO DO (Past Simple: did) ---
+    { before: "We", answer: "did", verb: "to do", after: "this exercise yesterday." },
+    { before: "You", answer: "did", verb: "to do", after: "a great job last week!" }
+];
+
+(function buildRandomQualTest() {
     const list = document.querySelector('#qualTestBlock .question-list');
     if (!list) return;
 
-    const items = Array.from(list.children);
-    for (let i = items.length - 1; i > 0; i--) {
+    const QUESTIONS_COUNT = 12; // Скільки речень показувати учневі за один раз
+
+    // Перемішуємо всю базу за алгоритмом Фішера–Єйтса
+    const shuffled = [...QUAL_SENTENCES_POOL];
+    for (let i = shuffled.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
-        list.appendChild(items[j]);
-        items.splice(j, 1);
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
     }
+
+    // Беремо перші 12 речень і формуємо список
+    const selected = shuffled.slice(0, QUESTIONS_COUNT);
+    list.innerHTML = selected.map(item => `
+        <li>
+            ${item.before} 
+            <input type="text" class="gap-input" data-answer="${item.answer}" size="6"> 
+            <span class="hint-verb">(${item.verb})</span> 
+            ${item.after}
+        </li>
+    `).join('');
 })();
 
-// 6. Універсальна функція перевірки основних вправ та відправки в Google Таблицю
+// =========================================================================
+// 6. ПЕРЕВІРКА ОСНОВНИХ ВПРАВ ТА ВІДПРАВКА РЕЗУЛЬТАТІВ У GOOGLE ТАБЛИЦЮ
+// =========================================================================
 function checkExercise(btn) {
     const studentName = document.getElementById('studentName').value.trim();
-    const studentClass = document.getElementById('studentClass').value.trim();
+    // Якщо вхід за паролем — підставляється номер класу (напр. "8"), якщо без пароля — слово "клас"
+    const studentClass = document.getElementById('studentClass').value.trim() || "клас";
 
-    if (!studentName || !studentClass) {
-        alert("Будь ласка, введіть своє Прізвище, Ім'я та Клас у верхній частині сторінки!");
+    if (!studentName) {
+        alert("Будь ласка, введіть свій пароль або Прізвище та Ім'я у верхній частині сторінки!");
         document.getElementById('studentName').focus();
         return;
     }
@@ -2115,6 +2308,7 @@ function checkExercise(btn) {
         });
     }
 }
+
 // 7. Інтерактивний слайдер професій (Jobs around us)
 const jobsData = [
     { en: "Banker", ua: "банкір" },
@@ -2169,8 +2363,12 @@ const jobsData = [
     { en: "Gardener", ua: "садівник" }
 ];
 
-let currentJobIndex = 0;
+// =========================================================================
+// 7. КЕРУВАННЯ ІНТЕРАКТИВНИМ СЛАЙДЕРОМ ПРОФЕСІЙ (50 КАРТОК) ТА ПОВНИМ СПИСКОМ
+// =========================================================================
+let currentJobIndex = 0; // Поточний індекс відкритої професії (від 0 до 49)
 
+// Оновлення картки слайдера (текст, переклад, лічильник, картинка та звук)
 function renderJobSlide(autoSpeak = false) {
     const job = jobsData[currentJobIndex];
     const counterEl = document.getElementById('jobCounter');
@@ -2180,32 +2378,36 @@ function renderJobSlide(autoSpeak = false) {
 
     if (!enEl) return;
 
+    // Оновлюємо лічильник (напр. "1 / 50"), англійську назву та український переклад
     counterEl.textContent = `${currentJobIndex + 1} / ${jobsData.length}`;
     enEl.textContent = job.en;
     uaEl.textContent = job.ua;
 
-    // Підвантажуємо картинку відповідного слайду (1.jpg, 2.jpg ...), якщо вона існує
+    // Підвантажуємо відповідну картинку (1.png ... 50.png), якщо вона є в папці
     if (imgEl) {
         imgEl.style.display = 'block';
         imgEl.src = `pictures/jobs/${currentJobIndex + 1}.png`;
     }
 
+    // Якщо перехід відбувся кнопками "Назад/Вперед" — озвучуємо назву професії
     if (autoSpeak) {
         speakCurrentJob();
     }
 }
 
+// Перемикання слайдів по колу (step = -1 для "Назад", +1 для "Вперед")
 function changeJobSlide(step) {
     currentJobIndex = (currentJobIndex + step + jobsData.length) % jobsData.length;
-    renderJobSlide(true); // При гортанні автоматично озвучує нову професію
+    renderJobSlide(true);
 }
 
+// Озвучення поточної професії на слайді (замінюємо дужки на кому для природної паузи)
 function speakCurrentJob() {
     const text = jobsData[currentJobIndex].en.replace(/[()]/g, ', ');
     speakText(text);
 }
 
-// Автоматично заповнюємо згортаний повний список професій
+// Автоматична генерація згортаного алфавітного/порядкового списку всіх 50 професій
 (function buildJobsList() {
     const grid = document.getElementById('jobsFullGrid');
     if (!grid) return;
@@ -2219,6 +2421,42 @@ function speakCurrentJob() {
         `;
         grid.appendChild(row);
     });
+})();
+// =========================================================================
+// 8. МАКСИМАЛЬНИЙ ЗАХИСТ ВІД ПЕРЕКЛАДУ (ВКЛЮЧНО З FIREFOX TRANSLATIONS)
+// =========================================================================
+(function antiTranslateShield() {
+    // 1. Проставляємо заборону перекладу на всі елементи сторінки
+    document.querySelectorAll('*').forEach(el => {
+        el.setAttribute('translate', 'no');
+        el.classList.add('notranslate');
+    });
+
+    // 2. Вставляємо невидимі розділювачі (Zero-Width Space) в англійський текст завдань,
+    // щоб вбудований перекладач Firefox не міг розпізнати слова і перекласти їх
+    const targetSelectors = '.vocab-en, .speech-text, .question-list li, .match-left, .job-title-en, .quality-chip .vocab-en';
+    
+    document.querySelectorAll(targetSelectors).forEach(container => {
+        const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT, null, false);
+        const textNodes = [];
+        let node;
+        while ((node = walker.nextNode())) {
+            textNodes.push(node);
+        }
+
+        textNodes.forEach(textNode => {
+            // Розбиваємо англійські слова довжиною від 4 літер невидимим символом \u200B
+            textNode.nodeValue = textNode.nodeValue.replace(/([a-zA-Z]{2})([a-zA-Z]{2,})/g, '$1\u200B$2');
+        });
+    });
+
+    // 3. Якщо перекладач усе ж спробує змінити атрибут lang на <html> — повертаємо назад
+    const observer = new MutationObserver(() => {
+        if (document.documentElement.getAttribute('translate') !== 'no') {
+            document.documentElement.setAttribute('translate', 'no');
+        }
+    });
+    observer.observe(document.documentElement, { attributes: true });
 })();
 
 </script>
