@@ -1888,13 +1888,17 @@ const STUDENTS_DB = {
     "45120d1d": { name: "Шамчук Олександр", cls: "11" },
     "4b020b0e": { name: "Шуляк Арсен", cls: "11" }
 };
-
 // Допоміжна функція для вас у консолі (F12 -> Console): makeHash("abcd")
 window.makeHash = function(newPassword) {
     const code = encodePass(newPassword);
     console.log(`Пароль: "${newPassword}" -> "${code}": { name: "Прізвище Ім'я", cls: "Клас" },`);
     return code;
 };
+
+const passField = document.getElementById('studentPass');
+const nameField = document.getElementById('studentName');
+const classField = document.getElementById('studentClass');
+const authStatus = document.getElementById('authStatus');
 
 function applyStudentAuth(passCode) {
     const cleanCode = passCode.trim().toLowerCase();
@@ -1936,17 +1940,28 @@ function applyStudentAuth(passCode) {
     }
 }
 
+if (passField) {
+    passField.addEventListener('input', () => applyStudentAuth(passField.value));
+}
+
+if (nameField) {
+    nameField.addEventListener('input', () => {
+        if (!nameField.readOnly) {
+            localStorage.setItem('textbook_student_name', nameField.value);
+        }
+    });
+}
+
 // Відновлення сесії учня при перезавантаженні сторінки
-(async function restoreSession() {
+(function restoreSession() {
     const savedPass = localStorage.getItem('textbook_student_pass');
     if (savedPass && passField) {
         passField.value = savedPass;
-        await applyStudentAuth(savedPass);
+        applyStudentAuth(savedPass);
     } else if (nameField && localStorage.getItem('textbook_student_name')) {
         nameField.value = localStorage.getItem('textbook_student_name');
     }
 })();
-
 // =========================================================================
 // 3. ЄДИНИЙ БЛОК ОЗВУЧЕННЯ (MP3 ГРУП ЛЕКСИКИ + СИНТЕЗ МОВЛЕННЯ + ДІАЛОГИ)
 // =========================================================================
