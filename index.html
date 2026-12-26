@@ -27,6 +27,10 @@
 
         * { box-sizing: border-box; }
         body {
+    word-break: normal;
+    overflow-wrap: normal;
+    hyphens: none;
+    /* решта ваших стилів для body без змін */
             font-family: 'Segoe UI', Arial, sans-serif;
             background-color: var(--bg);
             color: var(--text);
@@ -2019,8 +2023,9 @@ function playAudio(src, btnElement) {
 // Озвучення тексту вбудованим синтезатором мовлення браузера
 function speakText(text, options = {}) {
     if (!text) return;
+    text = text.replace(/[\u200B\u2060]/g, ''); // Очищаємо невидимі символи перед озвученням
     stopAllAudio();
-
+    // далі код без змін...
     if (!('speechSynthesis' in window)) return;
 
     speechTimer = setTimeout(() => {
@@ -2435,9 +2440,10 @@ function speakCurrentJob() {
             textNodes.push(node);
         }
 
-        textNodes.forEach(textNode => {
-            // Розбиваємо англійські слова довжиною від 4 літер невидимим символом \u200B
-            textNode.nodeValue = textNode.nodeValue.replace(/([a-zA-Z]{2})([a-zA-Z]{2,})/g, '$1\u200B$2');
+                textNodes.forEach(textNode => {
+            // Розбиваємо англійські слова невидимим з'єднувачем \u2060 (Word Joiner),
+            // який блокує перекладач Firefox, але НЕ дозволяє розривати слово при переносі рядка
+            textNode.nodeValue = textNode.nodeValue.replace(/([a-zA-Z]{2})([a-zA-Z]{2,})/g, '$1\u2060$2');
         });
     });
 
@@ -2451,8 +2457,6 @@ function speakCurrentJob() {
 })();
 
 </script>
-
-
 </body>
 </html>
 
