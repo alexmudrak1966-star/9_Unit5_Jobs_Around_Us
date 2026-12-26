@@ -16,6 +16,7 @@
     --primary-tint: #eff6ff;
     --accent-soft: #ede9fe;
     --bg: #f1f5f9;
+    --bg-image: url("pictures/background.png"); /* Шлях до фонового малюнка теми */
     --card-bg: #ffffff;
     --text: #1e293b;
     --border: #cbd5e1;
@@ -26,7 +27,21 @@
 }
 
         * { box-sizing: border-box; }
-        body {
+         body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+    background-color: var(--bg);
+    background-image: var(--bg-image);
+    background-size: cover;          /* Розтягує малюнок на весь екран без спотворення пропорцій */
+    background-position: center;     /* Центрує зображення */
+    background-repeat: no-repeat;    /* Забороняє дублювання плиткою */
+    background-attachment: fixed;    /* Фіксує фон: картки плавно прокручуються поверх нього */
+    color: var(--text);
+    margin: 0;
+    padding: 15px;
+    line-height: 1.6;
+    word-break: normal;
+    overflow-wrap: normal;
+    hyphens: none;
     word-break: normal;
     overflow-wrap: normal;
     hyphens: none;
@@ -46,6 +61,8 @@
 
         /* Шапка учня */
         .student-header {
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(4px);
             background: var(--card-bg);
             padding: 20px;
             border-radius: 12px;
@@ -74,6 +91,8 @@
 
         /* Спільні стилі для блоків */
         .card {
+              background: rgba(255, 255, 255, 0.94);
+             backdrop-filter: blur(4px);
             background: var(--card-bg);
             padding: 20px;
             border-radius: 12px;
@@ -616,7 +635,7 @@ input.sentence-input {
     <!-- 1. ШАПКА УЧНЯ -->
         <!-- 1. ШАПКА УЧНЯ (Вхід за паролем або звичайний вхід) -->
     <div class="student-header">
-        <h1>Unit 1. Jobs around us</h1>
+        <h1>Unit 5. Jobs around us</h1>
         <div class="student-inputs">
             <input type="text" id="studentPass" placeholder="🔑 Пароль (4 символи)" maxlength="6" autocomplete="off" style="flex: 1; min-width: 150px;">
             <input type="text" id="studentName" placeholder="Прізвище та ім'я (якщо без пароля)" autocomplete="off">
