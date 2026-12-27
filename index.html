@@ -632,8 +632,7 @@ input.sentence-input {
 
 <div class="container">
 
-    <!-- 1. ШАПКА УЧНЯ -->
-        <!-- 1. ШАПКА УЧНЯ (Вхід за паролем або звичайний вхід) -->
+            <!-- 1. ШАПКА УЧНЯ (Вхід за паролем або звичайний вхід) -->
     <div class="student-header">
         <h1>Unit 5. Jobs around us</h1>
         <div class="student-inputs">
@@ -1820,7 +1819,7 @@ input.sentence-input {
     </ol>
 
     <div class="exercise-footer">
-        <button class="check-btn" onclick="checkExercise(this)">Перевірити та надіслати</button>
+        <button class="check-btn" onclick="checkExercise(this)">перевірити та надіслати</button>
         <span class="result-badge"></span>
     </div>
 </div>
@@ -1832,7 +1831,7 @@ input.sentence-input {
 
 <script>
 // ВСТАВТЕ СЮДИ ПОСИЛАННЯ НА ВАШ GOOGLE APPS SCRIPT
-const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbximm7x__GMfZUcgF6aDI9lrge4Q155BJp66IB8-0FgB2rGbcCbTksmWoFPeCJde6n70w/exec";
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwdL6TV-le3Tx2_4JveGUuB6bF-HkPaijy9W5aHsKXEARsygjE1-opYRzCBjj2Dvm6Ghw/exec";
 
 // =========================================================================
 // 1. ЗАХИСТ СТОРІНКИ ВІД КОПІЮВАННЯ, ВСТАВКИ ВІДПОВІДЕЙ ТА ПРАВОЇ КНОПКИ МИШІ
@@ -1939,6 +1938,8 @@ function applyStudentAuth(passCode) {
             authStatus.style.color = "#16a34a";
         }
         localStorage.setItem('textbook_student_pass', cleanCode);
+        localStorage.setItem('textbook_student_name', record.name);
+        localStorage.setItem('textbook_student_class', record.cls);
     } else {
         if (nameField && nameField.readOnly) {
             nameField.value = "";
@@ -1950,6 +1951,7 @@ function applyStudentAuth(passCode) {
             nameField.style.borderColor = "#cbd5e1";
         }
         localStorage.removeItem('textbook_student_pass');
+        localStorage.removeItem('textbook_student_class');
 
         if (authStatus) {
             if (cleanCode.length > 0) {
@@ -2131,11 +2133,45 @@ if ('speechSynthesis' in window) {
 // =========================================================================
 // 4. КВАЛІФІКАЦІЙНИЙ ТЕСТ ДОПУСКУ (TO BE / TO HAVE / TO DO) БЕЗ ТАБЛИЦІ
 // =========================================================================
+
+// Скидання червоної підсвітки поля імені при початку введення імені або пароля
+(function initNameHighlightReset() {
+    const nameEl = document.getElementById('studentName');
+    const passEl = document.getElementById('studentPass');
+
+    const resetErrorStyle = () => {
+        if (nameEl && !nameEl.readOnly) {
+            nameEl.style.borderColor = "#cbd5e1";
+            nameEl.style.backgroundColor = "#ffffff";
+        }
+    };
+
+    if (nameEl) nameEl.addEventListener('input', resetErrorStyle);
+    if (passEl) passEl.addEventListener('input', resetErrorStyle);
+})();
+
 function checkQualTest() {
+    // Захист від порожнього імені перед перевіркою
+    const currentNameField = document.getElementById('studentName');
+    const badge = document.getElementById('qualResultBadge');
+
+    if (!currentNameField || currentNameField.value.trim().length < 2) {
+        if (badge) {
+            badge.textContent = "⚠️ Спочатку введи свій пароль або прізвище та ім'я у верхньому полі!";
+            badge.style.color = "#d97706";
+        }
+        if (currentNameField) {
+            currentNameField.style.borderColor = "#dc2626";
+            currentNameField.style.backgroundColor = "#fee2e2";
+            currentNameField.focus();
+            currentNameField.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        return; // Зупиняємо перевірку тесту, поки не заповнено ім'я
+    }
+
     const testBlock = document.getElementById('qualTestBlock');
     if (!testBlock) return;
     const fields = testBlock.querySelectorAll('.gap-input');
-    const badge = document.getElementById('qualResultBadge');
     let correctCount = 0;
 
     fields.forEach(field => {
@@ -2160,10 +2196,36 @@ function checkQualTest() {
         unlockExercises();
         localStorage.setItem('qual_test_passed', 'true');
     } else {
-        badge.textContent = `❌ Поки що лише ${correctCount} з ${total}.😢Виправ червоні поля та спробуй ще раз.`;
+        badge.textContent = `❌ Поки що лише ${correctCount} з ${total}. 😢 Спочатку відпрацюй форми дієслів на тренажері.`;
         badge.style.color = '#dc2626';
+        
+        // Відтворення звуку та відкриття модального вікна
+        playFailSound();
+        showTrainerModal();
     }
 }
+
+function playFailSound() {
+    // Зупиняємо інше озвучення на сторінці, якщо функція stopAllAudio існує
+    if (typeof stopAllAudio === 'function') {
+        stopAllAudio();
+    }
+    const failAudio = new Audio('sounds/baran.mp3');
+    failAudio.play().catch(err => console.warn('Не вдалося відтворити звук:', err));
+}
+
+function showTrainerModal() {
+    // Фіксуємо введене ім'я перед переходом на тренажер
+    const currentNameField = document.getElementById('studentName');
+    if (currentNameField && currentNameField.value.trim()) {
+        localStorage.setItem('textbook_student_name', currentNameField.value.trim());
+    }
+    const modal = document.getElementById('trainerModal');
+    if (modal) {
+        modal.style.display = 'flex';
+    }
+}
+
 
 // Розблокування основного контейнера вправ
 function unlockExercises() {
@@ -2476,6 +2538,20 @@ function speakCurrentJob() {
 })();
 
 </script>
+<!-- Модальне вікно переходу на тренажер -->
+<div id="trainerModal" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.75); z-index: 9999; justify-content: center; align-items: center; padding: 15px;">
+  <div style="background: #ffffff; padding: 28px 24px; border-radius: 16px; max-width: 420px; width: 100%; text-align: center; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.25);">
+    <div style="font-size: 40px; margin-bottom: 10px;">⚠️</div>
+    <h2 style="margin: 0 0 12px; color: #dc2626; font-size: 22px;">Вхідний тест не складено</h2>
+    <p style="margin: 0 0 20px; color: #334155; font-size: 16px; line-height: 1.5;">
+      Для закріплення базових форм дієслів (<b>to be, to have, to do</b>) необхідно пройти тренажер.
+    </p>
+    <a href="trainer.html" style="display: block; background: #2563eb; color: #ffffff; text-decoration: none; padding: 14px 20px; border-radius: 10px; font-weight: bold; font-size: 16px;">
+      Перейти до тренажера →
+    </a>
+  </div>
+</div>
+
 </body>
 </html>
 

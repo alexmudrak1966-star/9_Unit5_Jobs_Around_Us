@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Тренажер англійських дієслів: to be, to have, to do</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f0f4f8;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 15px;
+      box-sizing: border-box;
+    }
+    .container {
+      background: #ffffff;
+      padding: 25px 30px;
+      border-radius: 16px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+      max-width: 480px;
+      width: 100%;
+      text-align: center;
+    }
+    .header-info {
+      font-size: 14px;
+      color: #555;
+      margin-bottom: 15px;
+      background: #eef2f6;
+      padding: 10px;
+      border-radius: 8px;
+      line-height: 1.4;
+    }
+    .counter {
+      font-weight: bold;
+      color: #1e3a8a;
+      display: block;
+      margin-bottom: 4px;
+      font-size: 16px;
+    }
+    .card {
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    .tense-badge {
+      display: inline-block;
+      background: #dbeafe;
+      color: #1e40af;
+      font-weight: bold;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 14px;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .verb-title {
+      font-size: 28px;
+      font-weight: bold;
+      color: #0f172a;
+      margin: 5px 0;
+    }
+    .pronoun-box {
+      font-size: 24px;
+      color: #334155;
+      margin-top: 10px;
+      font-weight: 600;
+    }
+    input[type="text"] {
+      width: 80%;
+      padding: 12px;
+      font-size: 22px;
+      text-align: center;
+      border: 2px solid #94a3b8;
+      border-radius: 10px;
+      outline: none;
+      transition: all 0.2s ease;
+      margin-bottom: 15px;
+    }
+    input[type="text"]:focus {
+      border-color: #2563eb;
+    }
+    /* Підсвітка станів */
+    input.correct {
+      border-color: #16a34a !important;
+      background-color: #dcfce7 !important;
+      color: #15803d;
+    }
+    input.error {
+      border-color: #dc2626 !important;
+      background-color: #fee2e2 !important;
+      color: #b91c1c;
+      animation: shake 0.3s;
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+    .buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    button {
+      padding: 12px 20px;
+      font-size: 16px;
+      font-weight: bold;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn-check {
+      background-color: #2563eb;
+      color: white;
+    }
+    .btn-check:hover { background-color: #1d4ed8; }
+    .btn-stop {
+      background-color: #f59e0b;
+      color: white;
+    }
+    .btn-stop:hover { background-color: #d97706; }
+    .btn-home {
+      background-color: #16a34a;
+      color: white;
+      display: none; /* Прихована до вивчення всіх форм */
+    }
+    .btn-home:hover { background-color: #15803d; }
+    .status-msg {
+      margin-top: 12px;
+      font-size: 14px;
+      color: #475569;
+      min-height: 20px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header-info">
+    <span class="counter" id="counterText">Вивчено форм: 0 з 42</span>
+    <span id="ruleHint">На основну сторінку зможеш повернутись після вивчення всіх форм</span>
+  </div>
+
+  <div class="card" id="taskCard">
+    <div class="tense-badge" id="tenseDisplay">Present Simple</div>
+    <div class="verb-title" id="verbDisplay">to be</div>
+    <div class="pronoun-box" id="pronounDisplay">I</div>
+  </div>
+
+  <input type="text" id="answerInput" placeholder="Введіть форму..." autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false">
+
+  <div class="buttons">
+    <button class="btn-check" id="checkBtn" onclick="manualCheck()">Перевірка</button>
+    <button class="btn-stop" id="stopBtn" onclick="finishAndSend('Поки що досить')">Поки що досить</button>
+    <button class="btn-home" id="homeBtn" onclick="finishAndSend('Завершено повністю')">На основну сторінку</button>
+  </div>
+
+  <div class="status-msg" id="statusMsg"></div>
+</div>
+
+<script>
+  // === НАЛАШТУВАННЯ ===
+  // Вставте сюди ваше посилання на вебдодаток Google Apps Script:
+  const GOOGLE_SCRIPT_URL = "ВСТАВТЕ_СЮДИ_ПОСИЛАННЯ_НА_GOOGLE_APPS_SCRIPT";
+  // Назва головної сторінки для повернення:
+  const MAIN_PAGE_URL = "index.html";
+
+  
+    // Отримуємо ім'я та клас учня зі сторінки переходу (localStorage)
+  const studentName = (localStorage.getItem('textbook_student_name') || '').trim() || 'Невідомий учень';
+  const studentClass = (localStorage.getItem('textbook_student_class') || '').trim() || 'клас';
+
+
+  // === БАЗА ДІЄСЛІВ (42 форми: 3 дієслова * 2 часи * 7 осіб) ===
+  const rawTasks = [
+    // TO BE - Present Simple
+    { verb: "to be", tense: "Present Simple", pronoun: "I", answer: "am" },
+    { verb: "to be", tense: "Present Simple", pronoun: "you", answer: "are" },
+    { verb: "to be", tense: "Present Simple", pronoun: "he", answer: "is" },
+    { verb: "to be", tense: "Present Simple", pronoun: "she", answer: "is" },
+    { verb: "to be", tense: "Present Simple", pronoun: "it", answer: "is" },
+    { verb: "to be", tense: "Present Simple", pronoun: "we", answer: "are" },
+    { verb: "to be", tense: "Present Simple", pronoun: "they", answer: "are" },
+
+    // TO BE - Past Simple
+    { verb: "to be", tense: "Past Simple", pronoun: "I", answer: "was" },
+    { verb: "to be", tense: "Past Simple", pronoun: "you", answer: "were" },
+    { verb: "to be", tense: "Past Simple", pronoun: "he", answer: "was" },
+    { verb: "to be", tense: "Past Simple", pronoun: "she", answer: "was" },
+    { verb: "to be", tense: "Past Simple", pronoun: "it", answer: "was" },
+    { verb: "to be", tense: "Past Simple", pronoun: "we", answer: "were" },
+    { verb: "to be", tense: "Past Simple", pronoun: "they", answer: "were" },
+
+    // TO HAVE - Present Simple
+    { verb: "to have", tense: "Present Simple", pronoun: "I", answer: "have" },
+    { verb: "to have", tense: "Present Simple", pronoun: "you", answer: "have" },
+    { verb: "to have", tense: "Present Simple", pronoun: "he", answer: "has" },
+    { verb: "to have", tense: "Present Simple", pronoun: "she", answer: "has" },
+    { verb: "to have", tense: "Present Simple", pronoun: "it", answer: "has" },
+    { verb: "to have", tense: "Present Simple", pronoun: "we", answer: "have" },
+    { verb: "to have", tense: "Present Simple", pronoun: "they", answer: "have" },
+
+    // TO HAVE - Past Simple
+    { verb: "to have", tense: "Past Simple", pronoun: "I", answer: "had" },
+    { verb: "to have", tense: "Past Simple", pronoun: "you", answer: "had" },
+    { verb: "to have", tense: "Past Simple", pronoun: "he", answer: "had" },
+    { verb: "to have", tense: "Past Simple", pronoun: "she", answer: "had" },
+    { verb: "to have", tense: "Past Simple", pronoun: "it", answer: "had" },
+    { verb: "to have", tense: "Past Simple", pronoun: "we", answer: "had" },
+    { verb: "to have", tense: "Past Simple", pronoun: "they", answer: "had" },
+
+    // TO DO - Present Simple
+    { verb: "to do", tense: "Present Simple", pronoun: "I", answer: "do" },
+    { verb: "to do", tense: "Present Simple", pronoun: "you", answer: "do" },
+    { verb: "to do", tense: "Present Simple", pronoun: "he", answer: "does" },
+    { verb: "to do", tense: "Present Simple", pronoun: "she", answer: "does" },
+    { verb: "to do", tense: "Present Simple", pronoun: "it", answer: "does" },
+    { verb: "to do", tense: "Present Simple", pronoun: "we", answer: "do" },
+    { verb: "to do", tense: "Present Simple", pronoun: "they", answer: "do" },
+
+    // TO DO - Past Simple
+    { verb: "to do", tense: "Past Simple", pronoun: "I", answer: "did" },
+    { verb: "to do", tense: "Past Simple", pronoun: "you", answer: "did" },
+    { verb: "to do", tense: "Past Simple", pronoun: "he", answer: "did" },
+    { verb: "to do", tense: "Past Simple", pronoun: "she", answer: "did" },
+    { verb: "to do", tense: "Past Simple", pronoun: "it", answer: "did" },
+    { verb: "to do", tense: "Past Simple", pronoun: "we", answer: "did" },
+    { verb: "to do", tense: "Past Simple", pronoun: "they", answer: "did" }
+  ];
+
+  // Перемішування масиву
+  function shuffle(array) {
+    for (let i = array.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [array[i], array[j]] = [array[j], array[i]];
+    }
+    return array;
+  }
+
+  let tasks = shuffle([...rawTasks]);
+  let currentIndex = 0;
+  let learnedCount = 0;
+  let isTransitioning = false;
+  const totalCount = tasks.length;
+  const startTime = Date.now();
+
+  // Елементи DOM
+  const tenseDisplay = document.getElementById('tenseDisplay');
+  const verbDisplay = document.getElementById('verbDisplay');
+  const pronounDisplay = document.getElementById('pronounDisplay');
+  const answerInput = document.getElementById('answerInput');
+  const counterText = document.getElementById('counterText');
+  const ruleHint = document.getElementById('ruleHint');
+  const homeBtn = document.getElementById('homeBtn');
+  const checkBtn = document.getElementById('checkBtn');
+  const stopBtn = document.getElementById('stopBtn');
+  const statusMsg = document.getElementById('statusMsg');
+
+  // Відображення поточного завдання
+  function showTask() {
+    if (currentIndex >= totalCount) {
+      // Усі форми вивчено!
+      tenseDisplay.textContent = "Вітаємо!";
+      verbDisplay.textContent = "Усі форми вивчено";
+      pronounDisplay.textContent = "🎉";
+      answerInput.style.display = "none";
+            checkBtn.style.display = "none";
+      stopBtn.style.display = "none";
+      ruleHint.textContent = "Ви вивчили всі форми! Тепер можна повернутись на основну сторінку.";
+      homeBtn.style.display = "block";
+      return;
+    }
+
+    const current = tasks[currentIndex];
+    tenseDisplay.textContent = current.tense;
+    verbDisplay.textContent = current.verb;
+    pronounDisplay.textContent = current.pronoun;
+
+    answerInput.value = "";
+    answerInput.classList.remove("correct", "error");
+    answerInput.focus();
+  }
+
+  // Оновлення лічильника
+  function updateCounter() {
+    counterText.textContent = `Вивчено форм: ${learnedCount} з ${totalCount}`;
+  }
+
+  // Миттєва перевірка при введенні тексту
+  answerInput.addEventListener('input', function() {
+    if (isTransitioning || currentIndex >= totalCount) return;
+
+    // Прибираємо червону підсвітку, коли учень починає виправляти слово
+    answerInput.classList.remove("error");
+
+    const userVal = answerInput.value.trim().toLowerCase();
+    const correctVal = tasks[currentIndex].answer.toLowerCase();
+
+    if (userVal === correctVal) {
+      isTransitioning = true;
+      answerInput.classList.add("correct");
+      learnedCount++;
+      updateCounter();
+
+      // Коротка затримка (350 мс), щоб учень побачив зелену підсвітку, і перехід далі
+      setTimeout(() => {
+        currentIndex++;
+        isTransitioning = false;
+        showTask();
+      }, 350);
+    }
+  });
+
+  // Ручна перевірка при натисканні кнопки «Перевірка» або клавіші Enter
+  function manualCheck() {
+    if (isTransitioning || currentIndex >= totalCount) return;
+
+    const userVal = answerInput.value.trim().toLowerCase();
+    const correctVal = tasks[currentIndex].answer.toLowerCase();
+
+    if (userVal !== correctVal) {
+      answerInput.classList.remove("error");
+      void answerInput.offsetWidth; // Перезапуск анімації тремтіння
+      answerInput.classList.add("error");
+      answerInput.focus();
+    }
+  }
+
+  answerInput.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      manualCheck();
+    }
+  });
+
+  // Форматування витраченого часу (хв сек)
+  function formatDuration(ms) {
+    const totalSeconds = Math.floor(ms / 1000);
+    const minutes = Math.floor(totalSeconds / 60);
+    const seconds = totalSeconds % 60;
+    return `${minutes} хв ${seconds} сек`;
+  }
+
+  // Відправка результатів у Google Таблицю та вихід на головну сторінку
+  function finishAndSend(exitStatus) {
+    // Блокуємо кнопки від повторного натискання
+    stopBtn.disabled = true;
+    homeBtn.disabled = true;
+    statusMsg.textContent = "Збереження результатів...";
+
+    const now = new Date();
+    const finishTime = now.toLocaleString('uk-UA');
+    const timeSpent = formatDuration(Date.now() - startTime);
+
+    const payload = {
+      sheetName: "ТРЕНАЖЕР",
+      name: studentName,
+      studentClass: studentClass,
+      finishTime: finishTime,
+      timeSpent: timeSpent,
+      learnedCount: `${learnedCount} з ${totalCount}`,
+      status: exitStatus
+    };
+
+    // Якщо посилання на скрипт ще не вставлено, просто переходимо на головну
+    if (!GOOGLE_SCRIPT_URL || GOOGLE_SCRIPT_URL.includes("https://script.google.com/macros/s/AKfycbwdL6TV-le3Tx2_4JveGUuB6bF-HkPaijy9W5aHsKXEARsygjE1-opYRzCBjj2Dvm6Ghw/exec")) {
+      console.log("Дані для відправки:", payload);
+      window.location.href = MAIN_PAGE_URL;
+      return;
+    }
+
+    fetch(GOOGLE_SCRIPT_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(payload)
+    })
+    .then(() => {
+      window.location.href = MAIN_PAGE_URL;
+    })
+    .catch((err) => {
+      console.error("Помилка відправки:", err);
+      // Все одно повертаємо на головну, щоб учень не застряг
+      window.location.href = MAIN_PAGE_URL;
+    });
+  }
+
+  // Запуск тренажера
+  updateCounter();
+  showTask();
+</script>
+</body>
+</html>
+
