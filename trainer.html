@@ -156,8 +156,8 @@
 
 <div class="container">
   <div class="header-info">
-    <span class="counter" id="counterText">Вивчено форм: 0 з 42</span>
-    <span id="ruleHint">На основну сторінку зможеш повернутись після вивчення всіх форм</span>
+    <span class="counter" id="counterText">вивчено форм: 0 з 42</span>
+    <span id="ruleHint">на основну сторінку зможеш повернутись після вивчення всіх форм</span>
   </div>
 
   <div class="card" id="taskCard">
@@ -170,9 +170,9 @@
   <input type="text" id="answerInput" placeholder="Введіть форму..." autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false">
 
   <div class="buttons">
-    <button class="btn-check" id="checkBtn" onclick="manualCheck()">Перевірка</button>
-    <button class="btn-stop" id="stopBtn" onclick="finishAndSend('Поки що досить')">Поки що досить</button>
-    <button class="btn-home" id="homeBtn" onclick="finishAndSend('Завершено повністю')">На основну сторінку</button>
+    <button class="btn-check" id="checkBtn" onclick="manualCheck()">перевірка</button>
+    <button class="btn-stop" id="stopBtn" onclick="finishAndSend('Поки що досить')">поки що досить</button>
+    <button class="btn-home" id="homeBtn" onclick="finishAndSend('Завершено повністю')">на основну сторінку</button>
   </div>
 
   <div class="status-msg" id="statusMsg"></div>
@@ -180,7 +180,9 @@
 
 <script>
   // === НАЛАШТУВАННЯ ===
-  const GOOGLE_SCRIPT_URL = "ВСТАВТЕ_СЮДИ_ПОСИЛАННЯ_НА_GOOGLE_APPS_SCRIPT";
+ // === НАЛАШТУВАННЯ ===
+  // Автоматично беремо посилання на Google Script із пам'яті головної сторінки
+  const GOOGLE_SCRIPT_URL = localStorage.getItem('textbook_script_url') || "";
   const MAIN_PAGE_URL = "index.html";
 
   // Отримуємо ім'я та клас учня зі сторінки переходу (localStorage)
