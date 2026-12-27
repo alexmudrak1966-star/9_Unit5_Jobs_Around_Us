@@ -56,9 +56,21 @@
       padding: 4px 12px;
       border-radius: 20px;
       font-size: 14px;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
       text-transform: uppercase;
       letter-spacing: 0.5px;
+    }
+    .signal-words {
+      font-size: 13px;
+      color: #475569;
+      background: #e2e8f0;
+      padding: 6px 10px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      line-height: 1.4;
+    }
+    .signal-words strong {
+      color: #1e293b;
     }
     .verb-title {
       font-size: 28px;
@@ -86,7 +98,6 @@
     input[type="text"]:focus {
       border-color: #2563eb;
     }
-    /* Підсвітка станів */
     input.correct {
       border-color: #16a34a !important;
       background-color: #dcfce7 !important;
@@ -130,7 +141,7 @@
     .btn-home {
       background-color: #16a34a;
       color: white;
-      display: none; /* Прихована до вивчення всіх форм */
+      display: none;
     }
     .btn-home:hover { background-color: #15803d; }
     .status-msg {
@@ -151,6 +162,7 @@
 
   <div class="card" id="taskCard">
     <div class="tense-badge" id="tenseDisplay">Present Simple</div>
+    <div class="signal-words" id="signalWordsDisplay"></div>
     <div class="verb-title" id="verbDisplay">to be</div>
     <div class="pronoun-box" id="pronounDisplay">I</div>
   </div>
@@ -168,16 +180,18 @@
 
 <script>
   // === НАЛАШТУВАННЯ ===
-  // Вставте сюди ваше посилання на вебдодаток Google Apps Script:
   const GOOGLE_SCRIPT_URL = "ВСТАВТЕ_СЮДИ_ПОСИЛАННЯ_НА_GOOGLE_APPS_SCRIPT";
-  // Назва головної сторінки для повернення:
   const MAIN_PAGE_URL = "index.html";
 
-  
-    // Отримуємо ім'я та клас учня зі сторінки переходу (localStorage)
+  // Отримуємо ім'я та клас учня зі сторінки переходу (localStorage)
   const studentName = (localStorage.getItem('textbook_student_name') || '').trim() || 'Невідомий учень';
   const studentClass = (localStorage.getItem('textbook_student_class') || '').trim() || 'клас';
 
+  // === СИГНАЛЬНІ СЛОВА ДЛЯ КОЖНОГО ЧАСУ ===
+  const SIGNAL_WORDS = {
+    "Present Simple": "always, usually, often, sometimes, seldom, never, every day (week, year)",
+    "Past Simple": "yesterday, last (week, month, year), ... ago, in 2020, the day before yesterday"
+  };
 
   // === БАЗА ДІЄСЛІВ (42 форми: 3 дієслова * 2 часи * 7 осіб) ===
   const rawTasks = [
@@ -236,7 +250,6 @@
     { verb: "to do", tense: "Past Simple", pronoun: "they", answer: "did" }
   ];
 
-  // Перемішування масиву
   function shuffle(array) {
     for (let i = array.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
@@ -254,6 +267,7 @@
 
   // Елементи DOM
   const tenseDisplay = document.getElementById('tenseDisplay');
+  const signalWordsDisplay = document.getElementById('signalWordsDisplay');
   const verbDisplay = document.getElementById('verbDisplay');
   const pronounDisplay = document.getElementById('pronounDisplay');
   const answerInput = document.getElementById('answerInput');
@@ -263,16 +277,15 @@
   const checkBtn = document.getElementById('checkBtn');
   const stopBtn = document.getElementById('stopBtn');
   const statusMsg = document.getElementById('statusMsg');
-
-  // Відображення поточного завдання
+    // Відображення поточного завдання
   function showTask() {
     if (currentIndex >= totalCount) {
-      // Усі форми вивчено!
       tenseDisplay.textContent = "Вітаємо!";
+      signalWordsDisplay.style.display = "none";
       verbDisplay.textContent = "Усі форми вивчено";
       pronounDisplay.textContent = "🎉";
       answerInput.style.display = "none";
-            checkBtn.style.display = "none";
+      checkBtn.style.display = "none";
       stopBtn.style.display = "none";
       ruleHint.textContent = "Ви вивчили всі форми! Тепер можна повернутись на основну сторінку.";
       homeBtn.style.display = "block";
@@ -281,24 +294,22 @@
 
     const current = tasks[currentIndex];
     tenseDisplay.textContent = current.tense;
+    signalWordsDisplay.innerHTML = `<strong>Сигнальні слова:</strong> ${SIGNAL_WORDS[current.tense] || ""}`;
     verbDisplay.textContent = current.verb;
     pronounDisplay.textContent = current.pronoun;
-
+    
     answerInput.value = "";
     answerInput.classList.remove("correct", "error");
     answerInput.focus();
   }
 
-  // Оновлення лічильника
   function updateCounter() {
     counterText.textContent = `Вивчено форм: ${learnedCount} з ${totalCount}`;
   }
 
-  // Миттєва перевірка при введенні тексту
   answerInput.addEventListener('input', function() {
     if (isTransitioning || currentIndex >= totalCount) return;
 
-    // Прибираємо червону підсвітку, коли учень починає виправляти слово
     answerInput.classList.remove("error");
 
     const userVal = answerInput.value.trim().toLowerCase();
@@ -310,7 +321,6 @@
       learnedCount++;
       updateCounter();
 
-      // Коротка затримка (350 мс), щоб учень побачив зелену підсвітку, і перехід далі
       setTimeout(() => {
         currentIndex++;
         isTransitioning = false;
@@ -319,7 +329,6 @@
     }
   });
 
-  // Ручна перевірка при натисканні кнопки «Перевірка» або клавіші Enter
   function manualCheck() {
     if (isTransitioning || currentIndex >= totalCount) return;
 
@@ -328,7 +337,7 @@
 
     if (userVal !== correctVal) {
       answerInput.classList.remove("error");
-      void answerInput.offsetWidth; // Перезапуск анімації тремтіння
+      void answerInput.offsetWidth;
       answerInput.classList.add("error");
       answerInput.focus();
     }
@@ -341,7 +350,6 @@
     }
   });
 
-  // Форматування витраченого часу (хв сек)
   function formatDuration(ms) {
     const totalSeconds = Math.floor(ms / 1000);
     const minutes = Math.floor(totalSeconds / 60);
@@ -349,9 +357,7 @@
     return `${minutes} хв ${seconds} сек`;
   }
 
-  // Відправка результатів у Google Таблицю та вихід на головну сторінку
   function finishAndSend(exitStatus) {
-    // Блокуємо кнопки від повторного натискання
     stopBtn.disabled = true;
     homeBtn.disabled = true;
     statusMsg.textContent = "Збереження результатів...";
@@ -370,8 +376,7 @@
       status: exitStatus
     };
 
-    // Якщо посилання на скрипт ще не вставлено, просто переходимо на головну
-    if (!GOOGLE_SCRIPT_URL || GOOGLE_SCRIPT_URL.includes("https://script.google.com/macros/s/AKfycbwdL6TV-le3Tx2_4JveGUuB6bF-HkPaijy9W5aHsKXEARsygjE1-opYRzCBjj2Dvm6Ghw/exec")) {
+    if (!GOOGLE_SCRIPT_URL || GOOGLE_SCRIPT_URL.includes("ВСТАВТЕ_СЮДИ")) {
       console.log("Дані для відправки:", payload);
       window.location.href = MAIN_PAGE_URL;
       return;
@@ -390,15 +395,15 @@
     })
     .catch((err) => {
       console.error("Помилка відправки:", err);
-      // Все одно повертаємо на головну, щоб учень не застряг
       window.location.href = MAIN_PAGE_URL;
     });
   }
 
-  // Запуск тренажера
   updateCounter();
   showTask();
 </script>
+
 </body>
 </html>
+
 
