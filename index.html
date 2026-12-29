@@ -2207,37 +2207,14 @@ function checkQualTest() {
 }
 
 // Відкриття модального вікна тренажера зі звуком
+
 function showTrainerModal() {
     const modal = document.getElementById('trainerModal');
     const retryBtn = document.getElementById('retryQualBtn');
 
     // Якщо спроба вже використана — ховаємо кнопку "Випадкова помилка"
     if (retryBtn) {
-        retryBtn.style.display = qualRetryUsed ? 'none' : 'inline-block';
-    }
-
-    if (modal) {
-        modal.style.display = 'flex';
-    }
-    const audio = new Audio('sounds/baran.mp3');
-    audio.play().catch(() => {});
-}
-
-// Закриття модального вікна для єдиної повторної спроби
-function closeTrainerModal() {
-    qualRetryUsed = true; // Фіксуємо, що спробу використано
-    const modal = document.getElementById('trainerModal');
-    if (modal) {
-        modal.style.display = 'none';
-    }
-}
-function showTrainerModal() {
-    const modal = document.getElementById('trainerModal');
-    const retryBtn = document.getElementById('retryQualBtn');
-
-    // Якщо спроба вже використана — ховаємо кнопку "Випадкова помилка"
-    if (retryBtn) {
-        retryBtn.style.display = qualRetryUsed ? 'none' : 'inline-block';
+        retryBtn.style.display = qualRetryUsed ? 'none' : 'block';
     }
 
     if (modal) {
@@ -2580,7 +2557,7 @@ function speakCurrentJob() {
 })();
 
 </script>
-<!-- Модальне вікно переходу на тренажер -->
+!-- Модальне вікно переходу на тренажер -->
 <div id="trainerModal" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.75); z-index: 9999; justify-content: center; align-items: center; padding: 15px;">
   <div style="background: #ffffff; padding: 28px 24px; border-radius: 16px; max-width: 420px; width: 100%; text-align: center; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.25);">
     <div style="font-size: 40px; margin-bottom: 10px;">⚠️</div>
@@ -2591,6 +2568,11 @@ function speakCurrentJob() {
     <a href="trainer.html" style="display: block; background: #2563eb; color: #ffffff; text-decoration: none; padding: 14px 20px; border-radius: 10px; font-weight: bold; font-size: 16px;">
       Перейти до тренажера →
     </a>
+
+    <!-- Кнопка одноразового повернення -->
+    <button id="retryQualBtn" type="button" onclick="closeTrainerModal()" style="display: block; width: 100%; margin-top: 10px; background: #f59e0b; color: #ffffff; border: none; padding: 12px 20px; border-radius: 10px; font-weight: bold; font-size: 15px; cursor: pointer;">
+      Випадкова помилка (повернутися 1 раз)
+    </button>
   </div>
 </div>
 
