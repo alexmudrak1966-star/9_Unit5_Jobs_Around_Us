@@ -2170,44 +2170,13 @@ if ('speechSynthesis' in window) {
 // 4. КВАЛІФІКАЦІЙНИЙ ТЕСТ ДОПУСКУ (TO BE / TO HAVE / TO DO) БЕЗ ТАБЛИЦІ
 // =========================================================================
 
-// Скидання червоної підсвітки поля імені при початку введення імені або пароля
-(function initNameHighlightReset() {
-    const nameEl = document.getElementById('studentName');
-    const passEl = document.getElementById('studentPass');
-
-    const resetErrorStyle = () => {
-        if (nameEl && !nameEl.readOnly) {
-            nameEl.style.borderColor = "#cbd5e1";
-            nameEl.style.backgroundColor = "#ffffff";
-        }
-    };
-
-    if (nameEl) nameEl.addEventListener('input', resetErrorStyle);
-    if (passEl) passEl.addEventListener('input', resetErrorStyle);
-})();
+let qualRetryUsed = false; // Прапорець використання єдиної повторної спроби
 
 function checkQualTest() {
-    // Захист від порожнього імені перед перевіркою
-    const currentNameField = document.getElementById('studentName');
-    const badge = document.getElementById('qualResultBadge');
-
-    if (!currentNameField || currentNameField.value.trim().length < 2) {
-        if (badge) {
-            badge.textContent = "⚠️ Спочатку введи свій пароль або прізвище та ім'я у верхньому полі!";
-            badge.style.color = "#d97706";
-        }
-        if (currentNameField) {
-            currentNameField.style.borderColor = "#dc2626";
-            currentNameField.style.backgroundColor = "#fee2e2";
-            currentNameField.focus();
-            currentNameField.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }
-        return; // Зупиняємо перевірку тесту, поки не заповнено ім'я
-    }
-
     const testBlock = document.getElementById('qualTestBlock');
     if (!testBlock) return;
     const fields = testBlock.querySelectorAll('.gap-input');
+    const badge = document.getElementById('qualResultBadge');
     let correctCount = 0;
 
     fields.forEach(field => {
@@ -2226,42 +2195,66 @@ function checkQualTest() {
 
     const total = fields.length;
 
-    if (correctCount === total) {
+    if (correctCount === total && total > 0) {
         badge.textContent = `✅ Чудово! Усі ${total} з ${total} правильно. Отже ти маєш шанс отримати з англійської більше ніж 2! 😊`;
         badge.style.color = '#16a34a';
         unlockExercises();
-        localStorage.setItem('qual_test_passed', 'true');
     } else {
-        badge.textContent = `❌ Поки що лише ${correctCount} з ${total}. 😢 Спочатку відпрацюй форми дієслів на тренажері.`;
+        badge.textContent = `❌ Поки що лише ${correctCount} з ${total}. 😢 Потрібно пройти тренажер.`;
         badge.style.color = '#dc2626';
-        
-        // Відтворення звуку та відкриття модального вікна
-        playFailSound();
-        showTrainerModal();
+        showTrainerModal(); // Відкриваємо вікно переходу на тренажер
     }
 }
 
-function playFailSound() {
-    // Зупиняємо інше озвучення на сторінці, якщо функція stopAllAudio існує
-    if (typeof stopAllAudio === 'function') {
-        stopAllAudio();
-    }
-    const failAudio = new Audio('sounds/baran.mp3');
-    failAudio.play().catch(err => console.warn('Не вдалося відтворити звук:', err));
-}
-
+// Відкриття модального вікна тренажера зі звуком
 function showTrainerModal() {
-    // Фіксуємо введене ім'я перед переходом на тренажер
-    const currentNameField = document.getElementById('studentName');
-    if (currentNameField && currentNameField.value.trim()) {
-        localStorage.setItem('textbook_student_name', currentNameField.value.trim());
-    }
     const modal = document.getElementById('trainerModal');
+    const retryBtn = document.getElementById('retryQualBtn');
+
+    // Якщо спроба вже використана — ховаємо кнопку "Випадкова помилка"
+    if (retryBtn) {
+        retryBtn.style.display = qualRetryUsed ? 'none' : 'inline-block';
+    }
+
     if (modal) {
         modal.style.display = 'flex';
     }
+    const audio = new Audio('sounds/baran.mp3');
+    audio.play().catch(() => {});
 }
 
+// Закриття модального вікна для єдиної повторної спроби
+function closeTrainerModal() {
+    qualRetryUsed = true; // Фіксуємо, що спробу використано
+    const modal = document.getElementById('trainerModal');
+    if (modal) {
+        modal.style.display = 'none';
+    }
+}
+function showTrainerModal() {
+    const modal = document.getElementById('trainerModal');
+    const retryBtn = document.getElementById('retryQualBtn');
+
+    // Якщо спроба вже використана — ховаємо кнопку "Випадкова помилка"
+    if (retryBtn) {
+        retryBtn.style.display = qualRetryUsed ? 'none' : 'inline-block';
+    }
+
+    if (modal) {
+        modal.style.display = 'flex';
+    }
+    const audio = new Audio('sounds/baran.mp3');
+    audio.play().catch(() => {});
+}
+
+// Закриття модального вікна для єдиної повторної спроби
+function closeTrainerModal() {
+    qualRetryUsed = true; // Фіксуємо, що спробу використано
+    const modal = document.getElementById('trainerModal');
+    if (modal) {
+        modal.style.display = 'none';
+    }
+}
 
 // Розблокування основного контейнера вправ
 function unlockExercises() {
@@ -2271,7 +2264,8 @@ function unlockExercises() {
     if (banner) banner.style.display = 'none';
 }
 
-// Якщо учень вже складав тест допуску раніше — відкриваємо вправи одразу закоментувати наступні 3 рядки - і буде складати кваліфікацію кожний раз
+// Якщо учень вже складав тест допуску раніше — відкриваємо вправи одразу. 
+// (Якщо закоментувати наступні 3 рядки — буде складати кваліфікацію кожного разу)
 //if (localStorage.getItem('qual_test_passed') === 'true') {
   //  unlockExercises();
 //}
