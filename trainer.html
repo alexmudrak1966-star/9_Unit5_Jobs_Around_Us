@@ -179,8 +179,14 @@
 </div>
 
 <script>
+  // === 0. ЗАХИСТ ВІД ЗАПУСКУ З КОМП'ЮТЕРА (ПЕРЕВІРКА ДОМЕНУ) ===
+  // Замініть 'ваш-логін.github.io' на ваш точний домен (такий самий, як у index.html)
+  if (window.location.hostname !== 'alexmudrak1966-star.github.io') {
+      document.body.innerHTML = '<div style="text-align:center; margin-top:50px; font-family:sans-serif;"><h2>Доступ заборонено</h2><p>Тренажер працює лише за офіційним онлайн-посиланням учителя.</p></div>';
+      throw new Error('Запуск дозволено лише з офіційного домену');
+  }
+
   // === НАЛАШТУВАННЯ ===
- // === НАЛАШТУВАННЯ ===
   // Автоматично беремо посилання на Google Script із пам'яті головної сторінки
   const GOOGLE_SCRIPT_URL = localStorage.getItem('textbook_script_url') || "";
   const MAIN_PAGE_URL = "index.html";
@@ -375,7 +381,9 @@
       finishTime: finishTime,
       timeSpent: timeSpent,
       learnedCount: `${learnedCount} з ${totalCount}`,
-      status: exitStatus
+      status: exitStatus,
+      // ДОДАНО: Приховане маркування джерела запуску для 7-ї колонки таблиці
+      source: window.location.hostname || "Локальний файл"
     };
 
     if (!GOOGLE_SCRIPT_URL || GOOGLE_SCRIPT_URL.includes("ВСТАВТЕ_СЮДИ")) {
@@ -404,7 +412,6 @@
   updateCounter();
   showTask();
 </script>
-
 </body>
 </html>
 
